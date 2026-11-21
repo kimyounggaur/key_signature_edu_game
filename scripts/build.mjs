@@ -1,0 +1,18 @@
+import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
+import {createHash} from "node:crypto";
+import {fileURLToPath} from "node:url";
+const root=fileURLToPath(new URL("../",import.meta.url));
+const read=name=>readFileSync(root+"src/"+name,"utf8").trimEnd();
+const js=["theory.js","flow.js","seeds.js","view.js","audio.js","store.js","screens.js","run.js"].map(read).join("\n\n");
+const frame=read("frame.html").replace("/*CSS*/",()=>read("style.css"));
+const [lead,tail]=frame.split("/*JS*/");
+const before=lead.slice(0,lead.lastIndexOf("<script>")+8);
+const after=tail.slice(tail.indexOf("</script>"))+"\n";
+const encoded=JSON.stringify([before,after]).replaceAll("<","\\u003c");
+const script="\nconst BUILD_FRAME = "+encoded+";\n"+js+"\n";
+const html=before+script+after;
+if(/https?:\/\/(?!www\.w3\.org\/2000\/svg)/.test(html))throw new Error("외부 주소가 들어 있어요");
+mkdirSync(root+"dist",{recursive:true});
+writeFileSync(root+"dist/index.html",html);
+const hash=createHash("sha256").update(html).digest("hex");
+console.log("index.html "+(html.split("\n").length-1)+"줄 "+Buffer.byteLength(html)+"바이트 sha256 "+hash);

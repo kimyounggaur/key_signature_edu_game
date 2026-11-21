@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>조표 정원</title>
+<style>
+/*CSS*/
+</style>
+</head>
+<body>
+<div id="app" class="app base">
+  <header id="hud" class="hud">
+    <span id="tag" class="tag"></span>
+    <h1 id="dayName">조표 정원</h1>
+    <button id="homeBtn" class="chip" type="button" aria-label="정원 지도로">지도</button><button id="settingsBtn" class="chip" type="button" aria-label="설정">설정</button>
+    <ol id="dots" class="dots"></ol>
+    <button id="soundBtn" class="chip" type="button">소리 켜기</button>
+    <button id="speedBtn" class="chip" type="button" aria-label="듣기 빠르기 바꾸기">보통</button>
+  </header>
+  <section id="card" class="card" aria-live="polite"><p id="cardText"></p></section>
+  <main id="stage" class="stage">
+    <svg id="landscape" aria-hidden="true" focusable="false" viewBox="0 0 700 100" xmlns="http://www.w3.org/2000/svg"><path d="M0 70Q150 10 300 70T700 60" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M0 85H700M0 98H700M15 75V100M65 75V100M115 75V100M165 75V100M215 75V100M265 75V100M315 75V100M365 75V100M415 75V100M465 75V100M515 75V100M565 75V100M615 75V100M665 75V100" fill="none" stroke="var(--soil-edge)" stroke-width="1.5"/></svg>
+    <div id="staffWin" class="staffwin"><div id="rowLabs" class="rowlabs" aria-hidden="true" hidden><span><b id="lab0"></b></span><span><b id="lab1"></b></span></div><svg id="staff" role="img" xmlns="http://www.w3.org/2000/svg"></svg></div>
+    <div id="bed" class="bed" data-mode="none">
+      <div id="guide" class="guide" aria-hidden="true"></div>
+      <svg id="bridges" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div id="pots" class="pots"></div>
+      <div id="cells" class="cells"></div>
+    </div>
+    <div id="screenPanel" class="screen-panel" hidden></div>
+  </main>
+  <div id="readout" class="readout plain" role="status">
+    <svg class="ic ic-good" viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 9.4l2.7 2.7L13 6.6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    <svg class="ic ic-bad" viewBox="0 0 18 18" aria-hidden="true"><rect x="1.5" y="1.5" width="15" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M6 6l6 6M12 6l-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+    <svg class="ic ic-warn" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 2l7.5 13.5h-15z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M9 7v4.2M9 12.8v1.2" stroke="currentColor" stroke-width="2"/></svg>
+    <p id="readText"></p>
+  </div>
+  <footer id="ctl" class="ctl">
+    <div class="row">
+      <div id="g-pots" class="grp"><button id="potPrevBtn" class="btn compact" type="button" data-rich aria-label="앞 화분">◀</button><button id="potNextBtn" class="btn compact" type="button" data-rich aria-label="다음 화분">▶</button><button id="flatBtn" class="btn" type="button" data-rich>♭ 내리기</button><button id="sharpBtn" class="btn" type="button" data-rich>♯ 올리기</button></div>
+      <div id="g-plot" class="grp" hidden><button id="leftBtn" class="btn" type="button" data-rich>◀ 왼쪽 칸</button><button id="rightBtn" class="btn" type="button" data-rich>오른쪽 칸 ▶</button></div>
+      <div id="g-pick" class="grp" hidden><button id="prevBtn" class="btn" type="button" data-rich>◀ 앞 화분</button><button id="nextBtn" class="btn" type="button" data-rich>다음 화분 ▶</button></div>
+      <div id="g-staff" class="grp" hidden><button id="downBtn" class="btn" type="button" data-rich>▼ 아래로</button><button id="upBtn" class="btn" type="button" data-rich>▲ 위로</button></div>
+      <div id="g-choice" class="grp" hidden><button id="opt0" class="btn opt" type="button"></button><button id="opt1" class="btn opt" type="button"></button><button id="opt2" class="btn opt" type="button"></button></div>
+      <div id="g-done" class="grp" hidden><span class="mark"><i id="markDot" class="dot"></i><span id="mark"></span></span></div>
+      <div id="screenAux" class="grp" hidden></div>
+      <button id="listenBtn" class="btn" type="button">듣기</button>
+    </div>
+    <button id="mainBtn" class="main" type="button">확정</button>
+  </footer>
+</div>
+<div id="end" class="end" hidden>
+  <h2>오늘의 정원 일을 마쳤어요</h2>
+  <p id="endSum"></p>
+  <ul id="endList"></ul>
+  <p id="endCauses"></p>
+  <p id="endTests"></p>
+  <button id="againBtn" class="main" type="button">처음부터</button>
+</div>
+<div id="turn" class="turn" role="alert"><p>화면이 낮아요. 폰을 세로로 돌려 주세요.</p></div>
+<script>
+/*JS*/
+</script>
+</body>
+</html>
