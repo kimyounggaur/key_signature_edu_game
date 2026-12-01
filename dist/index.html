@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>조표 정원</title>
+<title>조표 정원 · 음악이 자라는 작은 정원</title>
+<meta name="description" content="음이름 화분을 가꾸며 조표, 장음계와 단음계, 조옮김을 배우는 음악이론 게임">
+<meta name="theme-color" content="#315b48">
 <style>
 :root { --bg: #eef3ea; --panel: #ffffff; --line: #bfcab9; --ink: #1c2a22; --ink2: #4a5a50; --soil: #e9dcc3; --soil-edge: #b79c6c; --cell: #fbf7ec; --cell-b: #39443e; --board: #f7ecd2; --board-edge: #a8823f; --leaf: #1f6b4a; --leaf-soft: #dcefe3; --good: #1f6b3e; --warn: #8a5200; --bad: #a8362a; --lit: #ffd35c; --acc: #1d5fa8; --acc-soft: #dbe8f7; --pot: #8a4f26; }
 * { box-sizing: border-box; }
@@ -202,6 +204,416 @@ button { font: inherit; color: inherit; margin: 0; cursor: pointer; -webkit-tap-
 @media(max-height:759px) { #landscape {display:none!important;} }
 .less-motion *, .less-motion *::before, .less-motion *::after { animation-delay:0s!important; }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after {animation-delay:0s!important;} }
+
+/* 정원 디오라마. 악보와 꽃밭은 곧은 정면 좌표를 유지한다. */
+:root {
+  --paper: #fffaf0;
+  --paper-edge: #bca782;
+  --garden-cast: 0 2px 0 #c2b493, 0 5px 13px #30463218;
+  --deep-leaf: #265c44;
+  --leaf-ink: #233f31;
+  --tile-ground: #e6edda;
+}
+body {
+  position: relative;
+  isolation: isolate;
+  background: #dee8d9;
+}
+body::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, #f9f1df12, #f7f3dc32 62%, #c1cab543),
+              url("assets/garden/desktop-day.webp") center / cover no-repeat;
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  body::before { background-image: linear-gradient(180deg, #f9f1df1c, #f7f3dc24 60%, #c1cab534), url("assets/garden/mobile-day.webp"); }
+}
+@media (min-width: 601px) {
+  body:has(.stage[data-screen="end"])::before {
+    background-image: linear-gradient(180deg, #f5e8d910, #e2d4be33), url("assets/garden/desktop-dusk.webp");
+  }
+}
+.app {
+  position: relative;
+  width: 100%;
+  padding-inline: 12px;
+  color: var(--leaf-ink);
+}
+.hud { gap: 6px; }
+.hud h1 {
+  font-family: "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  font-weight: 800;
+  letter-spacing: -.045em;
+  color: var(--leaf-ink);
+}
+.hud .tag {
+  border: 1px solid #84a689;
+  background: #e5f1dd;
+  color: #294c36;
+  border-radius: 20px;
+  line-height: 1.15;
+}
+.app:has(.stage[data-screen="map"]) .hud h1 {
+  display: block;
+  white-space: nowrap;
+  flex: 1 1 auto;
+  font-family: Georgia, "AppleMyungjo", "Batang", "Noto Serif CJK KR", serif;
+  font-weight: 700;
+  font-size: clamp(20px, 3vw, 34px);
+}
+.app:has(.stage[data-screen="map"]) .dots { display: none; }
+.chip, .btn {
+  border: 1px solid #a9b49a;
+  border-bottom-color: #96a184;
+  border-radius: 10px;
+  background: linear-gradient(#fffef7, #f5f1e3);
+  box-shadow: inset 0 1px 0 #fff, 0 2px 0 #62765025;
+  color: #284332;
+  line-height: 1.2;
+}
+.chip { white-space: nowrap; }
+.main {
+  border: 1px solid #2f6249;
+  border-bottom: 3px solid #224d3a;
+  background: linear-gradient(175deg, #407852, #2c6244);
+  box-shadow: inset 0 1px 0 #8bb192a8, 0 3px 8px #30463220;
+  border-radius: 12px;
+  letter-spacing: -.025em;
+}
+.btn.on, .btn[aria-pressed="true"] {
+  color: #234d32;
+  border-color: #4b8154;
+  background: #dfefd7;
+  box-shadow: inset 0 0 0 1px #4b8154;
+}
+.card, .staffwin, .bed { box-shadow: var(--garden-cast); }
+.card {
+  background: linear-gradient(100deg, #fffdf5, #fff7e6);
+  border: 1px solid var(--paper-edge);
+  border-inline-start: 4px solid #ba7953;
+  border-radius: 12px;
+}
+.readout {
+  padding-inline: 8px;
+  border-radius: 10px;
+  background: #fffaf0f0;
+  color: var(--ink);
+}
+.readout.good { background: #f0f7e9; }
+.readout.warn { background: #fff4db; }
+.readout.bad { background: #fff1e8; }
+.staffwin {
+  border: 1px solid #aa9c7b;
+  background: #fffef9;
+  border-radius: 12px;
+}
+.bed {
+  border-color: #a88b60;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #eee2c9, #eadcc2 47%, #ddc8a5);
+}
+.cell { background: linear-gradient(90deg,#fffdf4,#f6edd8); }
+.cell.black { background: linear-gradient(90deg,#35443b,#46564a 55%,#34443b); }
+.cell.on { outline: 2px solid var(--acc); outline-offset: -3px; }
+.rowlabs b { background: var(--paper); color: #364938; }
+#screenPanel { position: relative; }
+#stage #landscape { display: none; }
+.garden-scenery { display: none; pointer-events: none; }
+
+.garden-map {
+  gap: clamp(6px, 1.1vw, 12px);
+  padding: 2px 2px 5px;
+}
+.garden-tile {
+  --tile-ground: #e5efdc;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #a9b299;
+  border-radius: 14px;
+  color: var(--leaf-ink);
+  gap: 5px;
+  padding: 5px 7px;
+  background: linear-gradient(140deg, var(--tile-ground), #f9f6e9 78%);
+  box-shadow: inset 0 1px 0 #fff9, 0 2px 0 #78866540, 0 4px 9px #334d3520;
+}
+.garden-tile:nth-child(3n+2) { --tile-ground: #e1ede8; }
+.garden-tile:nth-child(3n) { --tile-ground: #f1e4d2; }
+.garden-tile.current {
+  border: 2px solid #467750;
+  background: linear-gradient(145deg, #d3e6bb, #fcf7e4 83%);
+  box-shadow: inset 0 0 0 2px #fff9, 0 2px 0 #658259, 0 5px 10px #334d3525;
+}
+.garden-tile.locked {
+  color: #435849;
+  background: linear-gradient(135deg, #e3e9dd, #f1f2e7 80%);
+}
+.garden-tile.locked .map-art { filter: saturate(.62); }
+.map-art, .tile-art.map-art {
+  flex: 0 0 auto;
+  width: clamp(40px, 14vw, 108px);
+  max-width: 44%;
+  height: 89%;
+  max-height: 124px;
+  pointer-events: none;
+  object-fit: contain;
+  object-position: center;
+}
+.tile-copy { display: block; min-width: 0; }
+.tile-index {
+  display: inline-block;
+  font-size: 12px;
+  line-height: 1.15;
+  font-weight: 700;
+  color: #4d684f;
+}
+.tile-title { margin-top: 2px; font-weight: 750; letter-spacing: -.045em; }
+.tile-state { color: #456b50; }
+.tile-dots { gap: 2px; margin-top: 4px; }
+.tile-dots i { width: 5px; height: 5px; border-color: #687d67; }
+.tile-dots i.full { border-color: var(--deep-leaf); background: var(--deep-leaf); }
+.garden-tile:focus-visible, .collection-tile:focus-visible {
+  outline-offset: -4px;
+  outline-width: 3px;
+}
+
+.app .pot:has(.pot-art) .flower {
+  display: block;
+  flex: 0 1 auto;
+  width: 44px;
+  height: min(65%, 48px);
+  border: 0;
+  margin: 1px 0 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 0;
+  transform: none;
+  transform-origin: center bottom;
+  clip-path: none;
+  box-shadow: none;
+}
+.pot .pot-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  pointer-events: none;
+  user-select: none;
+  transform-origin: center bottom;
+}
+.app.roomy .pot:has(.pot-art) .flower { height: min(70%, 59px); width: clamp(44px, 10vw, 59px); }
+.pot:has(.pot-art) :is(.stalk, .body) { display: none; }
+.pot .lbl {
+  position: relative;
+  z-index: 1;
+  color: #243e2d;
+  font-variant-numeric: tabular-nums;
+  background: #fffaf1e8;
+  border-color: #cbb998;
+  border-radius: 5px;
+}
+.pot.sel .lbl { background: #fffefa; border-color: var(--acc); outline: 1px solid var(--acc); }
+.pot.sel .pot-art { filter: drop-shadow(1px 0 var(--acc)) drop-shadow(-1px 0 var(--acc)); }
+.pot.lit .pot-art { transform: scale(1.12); filter: drop-shadow(0 -1px 1px #77541f) drop-shadow(0 0 3px #ffa91a); }
+.pot.lit .lbl { background: #ffdc77; border-color: #a76c18; }
+.pot.lock .lbl { border-bottom: 2px solid #243b30; }
+.job-done .pot-art { animation: bloom .4s ease-in-out; }
+.collection-tile, .setting-row {
+  background: #fffaf0;
+  border-color: #aebb9f;
+  box-shadow: inset 0 1px #fff9, 0 2px 0 #66785522;
+  color: var(--leaf-ink);
+}
+.collection-tile:disabled {
+  color: #506352;
+  background: #e6ece0;
+  cursor: default;
+}
+.book-menu .collection-tile {
+  position: relative;
+  display: grid;
+  grid-template: auto auto / minmax(52px, 108px) minmax(0,1fr);
+  place-content: center;
+  align-items: end;
+  column-gap: 12px;
+  row-gap: 4px;
+  text-align: left;
+  overflow: hidden;
+}
+.collection-art { grid-column: 1; grid-row: 1/3; align-self: center; justify-self: center; height: 100%; max-height: 86px; width: 100%; object-fit: contain; }
+.book-menu .collection-tile .book-icon { display: none; }
+.book-menu .collection-tile small { grid-column: 2; align-self: start; }
+.book-menu, .book-grid { padding: 2px 2px 4px; }
+.book-menu .collection-tile { background: linear-gradient(145deg, #edf3e3, #fff8e8); }
+.settings-list { padding-inline: 2px; }
+.visit-end {
+  background: linear-gradient(145deg, #fffdf2, #f3ecd4);
+  border: 1px solid #aeaa8d;
+  border-radius: 15px;
+  padding: clamp(10px, 2vw, 24px);
+  box-shadow: inset 0 0 0 3px #fff9;
+}
+@media (hover: hover) {
+  .garden-tile:not(.locked):hover {
+    border-color: #49734c;
+    box-shadow: inset 0 0 0 1px #739d6a, 0 3px 7px #3c5c3b29;
+  }
+  .chip:hover, .btn:not(:disabled):hover, .collection-tile:not(:disabled):hover, .setting-row:hover {
+    border-color: #65835f;
+    background-color: #f6faec;
+  }
+  .main:not(:disabled):hover { background: linear-gradient(175deg, #3e7950, #23583c); }
+}
+@media (max-width: 560px) {
+  .hud { gap: 4px; }
+  .chip, #homeBtn, #settingsBtn, #modelsBtn, #fullscreenBtn {
+    min-width: 44px;
+    padding: 0 5px;
+    font-size: 12px;
+  }
+  #fullscreenBtn {
+    position: relative;
+    font-size: 0;
+  }
+  #fullscreenBtn::before {
+    content: "";
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    background:
+      linear-gradient(currentColor,currentColor) top left/6px 2px,
+      linear-gradient(currentColor,currentColor) top left/2px 6px,
+      linear-gradient(currentColor,currentColor) top right/6px 2px,
+      linear-gradient(currentColor,currentColor) top right/2px 6px,
+      linear-gradient(currentColor,currentColor) bottom left/6px 2px,
+      linear-gradient(currentColor,currentColor) bottom left/2px 6px,
+      linear-gradient(currentColor,currentColor) bottom right/6px 2px,
+      linear-gradient(currentColor,currentColor) bottom right/2px 6px;
+    background-repeat: no-repeat;
+  }
+  .app:has(.stage[data-screen="map"]) .hud .tag { display: none; }
+  .app:has(.stage[data-screen="map"]) .hud h1 { font-size: 21px; }
+  .hud .dots { gap: 2px; }
+  .dots li { width: 6px; height: 6px; flex-shrink: 0; }
+  .btn { font-size: 13px; }
+  #g-pots #flatBtn, #g-pots #sharpBtn { padding-inline: 2px; }
+  #listenBtn { flex-basis: 54px; }
+}
+@media (max-width: 375px) {
+  .hud { gap: 2px; }
+  .tag { padding: 4px; }
+  .dots { flex-wrap: wrap; align-content: center; }
+  .tile-state { width: 11px; height: 11px; top: 4px; right: 4px; }
+  .map-art, .tile-art.map-art { width: 37px; }
+  .tile-dots { gap: 2px; }
+  .tile-dots i { width: 4px; height: 4px; }
+}
+@media (min-width: 610px) {
+  .app { max-width: 900px; padding-inline: clamp(14px, 2.6vw, 32px); }
+  .garden-map { grid-template-columns: repeat(4,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr)); }
+  .garden-tile { flex-direction: column; justify-content: flex-end; align-items: stretch; padding: 8px 10px; gap: 0; }
+  .map-art, .tile-art.map-art {
+    width: 100%;
+    max-width: 100%;
+    min-height: 0;
+    max-height: none;
+    height: 0;
+    flex: 1 1 0;
+  }
+  .garden-tile > .tile-copy { flex: 0 0 auto; }
+  .tile-title { font-size: clamp(14px, 1.5vw, 20px); }
+  .tile-state { width: 16px; height: 16px; right: 9px; top: 9px; }
+  .tile-dots { margin-top: 5px; }
+  .tile-dots i { width: 6px; height: 6px; }
+  .book-menu { grid-template: minmax(0,1fr) / repeat(3,minmax(0,1fr)); }
+  .book-menu .collection-tile { display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .book-menu .collection-art { height: clamp(54px,16vh,150px); max-height:150px; }
+  .book-grid { grid-template: repeat(2,minmax(0,1fr)) / repeat(4,minmax(0,1fr)); }
+}
+@media (min-width: 800px) and (min-height: 600px) {
+  .app { padding-top: 9px; padding-bottom: 12px; }
+  .app:has(.stage[data-screen="map"]) { max-width: 1140px; }
+  .app:has(.stage[data-screen="map"]) .card { max-width: 100%; }
+  .hud { gap: 9px; }
+  .garden-tile { padding: 12px 15px; border-radius: 16px; }
+  .tile-copy { position: relative; }
+  .tile-index { font-size: 13px; }
+  .tile-dots { margin-top: 7px; gap: 3px; }
+}
+@media (min-height: 760px) {
+  .stage:has(.bed:not([hidden])) .garden-scenery {
+    display: flex;
+    position: relative;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    height: clamp(54px, 10vh, 118px);
+    flex: 0 0 auto;
+    order: 2;
+  }
+  .stage .staffwin { order: 1; }
+  .stage .bed { order: 3; }
+  .scenery-building { height: 100%; width: auto; max-width: 45%; object-fit: contain; object-position: center bottom; }
+  .scenery-props { display: flex; align-items: flex-end; justify-content: center; height: 42%; max-width: 38%; gap: 4px; }
+  .scenery-props img, img.scenery-props { width: auto; max-width: 40px; max-height: 100%; object-fit: contain; }
+}
+@media (min-height: 735px) and (min-width: 800px) {
+  .app { padding-top: 14px; padding-bottom: 16px; }
+  .app:has(.stage[data-screen="map"]) .tile-title { font-size: 20px; }
+}
+@media (orientation: landscape) and (max-height: 521px) and (min-width: 540px) {
+  .turn { display: none; }
+  .app, .app.narrow {
+    max-width: 1080px;
+    padding: 4px 8px;
+    gap: 5px 10px;
+    grid-template: "hud hud" 44px "stage card" minmax(50px,1fr) "stage read" minmax(48px,.75fr) "stage controls" auto / minmax(0,1.42fr) minmax(226px,1fr);
+  }
+  .hud { grid-area: hud; }
+  .stage { grid-area: stage; gap: 4px; }
+  .card { grid-area: card; align-self: end; min-height: 50px; padding-block: 4px; }
+  .readout { grid-area: read; align-self: start; min-height: 42px; }
+  .ctl { grid-area: controls; height: 102px; align-self: center; }
+  .btn { font-size: 12px; }
+  #listenBtn { flex-basis: 44px; }
+  #g-pots { gap: 2px; }
+  #g-pots #flatBtn, #g-pots #sharpBtn, #screenAux .btn { padding-inline: 1px; }
+  .row, .grp, #screenAux { gap: 2px; }
+  .garden-map, .book-grid { grid-template: repeat(4,minmax(0,1fr)) / repeat(2,minmax(0,1fr)); gap: 4px; }
+  .garden-tile { flex-direction: row; align-items: center; padding: 3px 6px; gap: 3px; }
+  .map-art, .tile-art.map-art { width: 36px; height: 100%; max-height: 57px; flex: 0 0 36px; }
+  .tile-title { font-size: 12px; }
+  .tile-dots { margin-top: 2px; gap: 2px; }
+  .tile-dots i { width: 4px; height: 4px; }
+  .tile-state { width: 10px; height: 10px; right: 3px; top: 3px; }
+  .settings-list { gap: 2px 6px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-content: center; }
+  .setting-row { padding: 3px 5px; gap: 2px; align-items: start; flex-direction: column; justify-content: center; font-size: 12px; }
+  .book-menu { grid-template: repeat(3,minmax(0,1fr)) / minmax(0,1fr); gap: 3px; }
+  .book-menu .collection-tile { display:grid; grid-template: auto auto / 54px minmax(0,1fr); text-align:left; }
+  .book-menu .collection-art { max-height:48px; }
+}
+@media (orientation: landscape) and (max-height: 315px) and (min-width: 540px) {
+  .stage { overflow-y: auto; justify-content: flex-start; }
+  .screen-panel { overflow-y: auto; }
+  .stage:has(.bed:not([hidden])) { padding-bottom: 3px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pot-art, .garden-tile, .main, .btn { transition: none !important; animation: none !important; }
+}
+
+@media (max-width: 560px) {
+  .hud .tag { display: none; }
+  .app:not([data-screen="map"]) .hud h1 { display: none; }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  body:has(.stage[data-screen="end"])::before {
+    background-image: linear-gradient(180deg, #f5e8d910, #e2d4be33), url("assets/garden/mobile-dusk.webp");
+  }
+}
 </style>
 </head>
 <body>
@@ -210,13 +622,18 @@ button { font: inherit; color: inherit; margin: 0; cursor: pointer; -webkit-tap-
     <span id="tag" class="tag"></span>
     <h1 id="dayName">조표 정원</h1>
     <button id="homeBtn" class="chip" type="button" aria-label="정원 지도로">지도</button><button id="settingsBtn" class="chip" type="button" aria-label="설정">설정</button>
+    <button id="modelsBtn" class="chip" type="button">3D 도감</button>
+    <button id="fullscreenBtn" class="chip" type="button" aria-label="전체 화면 전환">전체 화면</button>
     <ol id="dots" class="dots"></ol>
     <button id="soundBtn" class="chip" type="button">소리 켜기</button>
     <button id="speedBtn" class="chip" type="button" aria-label="듣기 빠르기 바꾸기">보통</button>
   </header>
   <section id="card" class="card" aria-live="polite"><p id="cardText"></p></section>
   <main id="stage" class="stage">
-    <svg id="landscape" aria-hidden="true" focusable="false" viewBox="0 0 700 100" xmlns="http://www.w3.org/2000/svg"><path d="M0 70Q150 10 300 70T700 60" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M0 85H700M0 98H700M15 75V100M65 75V100M115 75V100M165 75V100M215 75V100M265 75V100M315 75V100M365 75V100M415 75V100M465 75V100M515 75V100M565 75V100M615 75V100M665 75V100" fill="none" stroke="var(--soil-edge)" stroke-width="1.5"/></svg>
+    <div id="gardenScenery" class="garden-scenery" aria-hidden="true">
+      <img id="sceneryBuilding" class="scenery-building" src="./assets/garden/greenhouse.webp" alt="" decoding="async">
+      <div class="scenery-props"><img src="./assets/garden/seed-jar.webp" alt="" decoding="async"><img src="./assets/garden/watering-can.webp" alt="" decoding="async"><img src="./assets/garden/garden-lantern.webp" alt="" decoding="async"></div>
+    </div>
     <div id="staffWin" class="staffwin"><div id="rowLabs" class="rowlabs" aria-hidden="true" hidden><span><b id="lab0"></b></span><span><b id="lab1"></b></span></div><svg id="staff" role="img" xmlns="http://www.w3.org/2000/svg"></svg></div>
     <div id="bed" class="bed" data-mode="none">
       <div id="guide" class="guide" aria-hidden="true"></div>
@@ -256,7 +673,7 @@ button { font: inherit; color: inherit; margin: 0; cursor: pointer; -webkit-tap-
 </div>
 <div id="turn" class="turn" role="alert"><p>화면이 낮아요. 폰을 세로로 돌려 주세요.</p></div>
 <script>
-const BUILD_FRAME = ["\u003c!doctype html>\n\u003chtml lang=\"ko\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\u003ctitle>조표 정원\u003c/title>\n\u003cstyle>\n:root { --bg: #eef3ea; --panel: #ffffff; --line: #bfcab9; --ink: #1c2a22; --ink2: #4a5a50; --soil: #e9dcc3; --soil-edge: #b79c6c; --cell: #fbf7ec; --cell-b: #39443e; --board: #f7ecd2; --board-edge: #a8823f; --leaf: #1f6b4a; --leaf-soft: #dcefe3; --good: #1f6b3e; --warn: #8a5200; --bad: #a8362a; --lit: #ffd35c; --acc: #1d5fa8; --acc-soft: #dbe8f7; --pot: #8a4f26; }\n* { box-sizing: border-box; }\nhtml, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif; word-break: keep-all; -webkit-text-size-adjust: 100%; overflow: hidden; }\nbutton { font: inherit; color: inherit; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }\n[hidden] { display: none !important; }\n:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }\n.sg { height: 1.15em; width: 0.46em; vertical-align: -0.22em; fill: currentColor; margin: 0 0.03em; }\n.tri { height: 0.72em; width: 0.72em; vertical-align: -0.02em; fill: currentColor; }\n.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--leaf); background: var(--leaf); margin-right: 6px; flex: none; }\n.dot.half { background: linear-gradient(90deg, var(--leaf) 50%, var(--panel) 50%); }\n\n/* 틀: 다섯 줄. 무대만 늘어난다 */\n.app { height: 100vh; height: 100dvh; max-width: 720px; margin: 0 auto; padding: 0 12px 8px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 44px 56px minmax(0, 1fr) 40px 104px; row-gap: 8px; }\n.app.narrow { grid-template-rows: 44px 50px minmax(0, 1fr) 40px 104px; row-gap: 6px; padding-bottom: 6px; }\n\n.hud { display: flex; align-items: center; gap: 8px; min-width: 0; }\n.hud h1 { font-size: 15px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }\n.dots { display: flex; gap: 3px; list-style: none; margin: 0; padding: 0; flex: 1 1 auto; justify-content: flex-end; }\n.dots li { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ink2); background: transparent; }\n.dots li.now { border-color: var(--leaf); box-shadow: 0 0 0 2px var(--leaf-soft); background: var(--panel); }\n.dots li.full { background: var(--leaf); border-color: var(--leaf); }\n.dots li.half { background: linear-gradient(90deg, var(--leaf) 50%, var(--panel) 50%); border-color: var(--leaf); }\n.chip { height: 44px; min-width: 52px; padding: 0 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--panel); font-size: 13px; font-weight: 600; white-space: nowrap; flex: none; }\n#soundBtn { border-color: var(--warn); color: var(--warn); }\n.app.nosound #speedBtn { display: none; }\n@media (max-width: 419px) { .hud h1 { display: none; } }\n\n.card { display: flex; align-items: center; background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 0 12px; min-height: 0; overflow: hidden; }\n.tag { flex: none; font-size: 13px; font-weight: 800; color: var(--leaf); background: var(--leaf-soft); border-radius: 8px; padding: 5px 8px; white-space: nowrap; }\n.card p { margin: 0; font-size: 15px; line-height: 1.35; font-weight: 600; }\n.app.narrow .card p { font-size: 14px; }\n\n.stage { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 0; }\n.app.roomy .stage { gap: 16px; }\n.staffwin { position: relative; background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; flex: none; }\n.rowlabs { position: absolute; left: 0; right: 0; top: -11px; display: flex; gap: 8px; pointer-events: none; }\n.rowlabs span { flex: 1 1 0; min-width: 0; }\n.rowlabs b { display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 700; line-height: 16px; color: var(--ink2); background: var(--panel); border: 1.5px solid var(--line); border-radius: 8px; padding: 1px 7px; }\n#staff { display: block; }\n.ln { stroke: var(--ink2); stroke-width: 1; }\n.bl { stroke: var(--ink); stroke-width: 1.4; }\n.bl.thick { stroke-width: 3; }\n.clef path { fill: none; stroke: var(--ink); stroke-width: 0.17; stroke-linecap: round; stroke-linejoin: round; }\n.clef circle, .sign, .acc, .hd { fill: var(--ink); }\n.board { fill: var(--board); stroke: var(--board-edge); stroke-width: 1.2; }\n.board.gate { stroke-width: 2.4; }\n.halo { fill: var(--acc-soft); stroke: var(--acc); stroke-width: 1.6px; vector-effect: non-scaling-stroke; }\n.nt.ring .halo { fill: none; stroke-dasharray: 4 3; }\n.sign.ghost path, .nt.ghost .hd { fill: var(--acc); }\n.nt.ghost .stem { stroke: var(--acc); }\n.hole { fill: var(--panel); }\n.stem { stroke: var(--ink); stroke-width: 1.4; }\n.nt.lit .hd { fill: var(--acc); }\n.nt.lit .stem { stroke: var(--acc); stroke-width: 2.4; }\n.ask { fill: var(--acc-soft); stroke: var(--acc); stroke-width: 1.4; stroke-dasharray: 4 3; }\n.q { fill: var(--acc); font-weight: 800; }\n\n/* 꽃밭: 본 · 다리 · 화분 · 칸 */\n.bed { position: relative; background: var(--soil); border: 1.5px solid var(--soil-edge); border-radius: 12px; flex: none; overflow: hidden; }\n.guide { position: relative; height: 20px; margin-top: 4px; }\n.seg { position: absolute; top: 0; height: 20px; border: 1.5px solid var(--leaf); border-radius: 5px; font-size: 12px; font-weight: 700; line-height: 17px; text-align: center; color: var(--ink); background: var(--leaf-soft); }\n.seg.half { background: #fff1c2; border-color: var(--warn); }\n#bridges { display: block; width: 100%; height: 22px; margin-top: 2px; }\n.bed[data-mode=\"plot\"] #bridges, .bed[data-mode=\"plot\"] .guide, .guide.off { visibility: hidden; }\n.arc { fill: none; stroke: var(--ink2); stroke-width: 1.6; }\n.arc.hot { stroke: var(--acc); stroke-width: 3; }\n.gl { font-size: 12px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--soil); stroke-width: 4px; }\n.gl.hot { fill: var(--acc); font-size: 14px; }\n.pots { position: relative; height: 62px; }\n.app.base .pots { height: 68px; }\n.app.roomy .pots { height: 84px; }\n.app.roomy .cells { height: 44px; }\n.app.roomy .pot .lbl { font-size: 15px; line-height: 18px; }\n.app.roomy .pot .flower { width: 17px; height: 17px; }\n.app.roomy .pot .body { width: 22px; height: 16px; }\n.pot { position: absolute; bottom: 0; width: 44px; margin-left: -22px; height: 100%; background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; transition: left 0.18s ease; }\n.pot .lbl { font-size: 13px; font-weight: 800; line-height: 16px; padding: 0 1px; border-radius: 5px; white-space: nowrap; color: var(--ink); border: 1px solid transparent; }\n.pot .flower { width: 14px; height: 14px; border-radius: 50%; background: hsl(var(--hue) 55% 36%); border: 2px solid #fff; margin-top: 1px; flex: none; }\n.pot .stalk { width: 2px; height: 6px; background: var(--leaf); flex: none; }\n.pot .body { width: 18px; height: 13px; background: var(--pot); clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%); flex: none; }\n.pot.lock .body { background: var(--ink); }\n.pot.stack { transform: translateY(-20px); }\n.pot.sel .lbl { background: var(--panel); border-color: var(--acc); color: var(--acc); }\n.pot.sel .flower { box-shadow: 0 0 0 2.5px var(--acc); }\n.pot.lit .flower { background: var(--lit); border-color: var(--ink); transform: scale(1.25); }\n.bed[data-mode=\"none\"] .pot, .bed[data-mode=\"plot\"] .pot { cursor: default; }\n.cells { position: relative; height: 36px; border-top: 1.5px solid var(--soil-edge); }\n.cell { position: absolute; top: 0; width: calc(100% / 13); height: 100%; background: var(--cell); border: 0; border-right: 1px solid var(--soil-edge); padding: 0; display: flex; align-items: flex-end; justify-content: center; }\n.cell span { font-size: 12px; font-weight: 700; color: var(--ink2); line-height: 15px; }\n.cell.black { background: var(--cell-b); height: 64%; border-radius: 0 0 4px 4px; box-shadow: 0 1px 0 var(--soil-edge); }\n.bed:not([data-mode=\"plot\"]) .cell { cursor: default; }\n.cell.on { box-shadow: inset 0 0 0 3px var(--acc); z-index: 1; }\n.cell.black.on { box-shadow: inset 0 0 0 3px var(--lit); }\n.seed { position: absolute; bottom: 16px; width: 10px; height: 7px; margin-left: -5px; border-radius: 50%; background: var(--ink); border: 1.5px solid var(--panel); z-index: 2; pointer-events: none; }\n.seed0 { background: var(--panel); border-color: var(--ink); }\n.cursor { position: absolute; top: -17px; margin-left: -7px; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 12px solid var(--acc); z-index: 3; pointer-events: none; }\n.cursor b { position: absolute; left: -22px; top: -36px; width: 44px; text-align: center; font-size: 14px; font-weight: 800; color: var(--acc); font-style: normal; }\n\n.readout { margin: 0; display: flex; align-items: center; gap: 6px; min-height: 0; overflow: hidden; }\n.readout p { margin: 0; font-size: 13.5px; line-height: 1.4; }\n.readout svg.ic { flex: none; width: 18px; height: 18px; display: none; }\n.readout.good { color: var(--good); } .readout.good .ic-good { display: block; }\n.readout.bad { color: var(--bad); } .readout.bad .ic-bad { display: block; }\n.readout.warn { color: var(--warn); } .readout.warn .ic-warn { display: block; }\n\n.ctl { display: grid; grid-template-rows: 44px 52px; row-gap: 8px; }\n.row { display: flex; gap: 6px; min-width: 0; }\n.grp { display: flex; gap: 6px; flex: 1 1 auto; min-width: 0; }\n.btn { flex: 1 1 0; min-width: 44px; height: 44px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--panel); font-size: 14px; font-weight: 700; padding: 0 4px; white-space: nowrap; }\n.btn.on { border-color: var(--leaf); background: var(--leaf-soft); box-shadow: inset 0 0 0 1.5px var(--leaf); }\n#listenBtn { flex: 0 0 78px; }\n.mark { flex: 1; display: flex; align-items: center; font-size: 13.5px; font-weight: 700; color: var(--ink2); padding-left: 4px; }\n.main { height: 52px; border-radius: 12px; border: 0; background: var(--leaf); color: #fff; font-size: 17px; font-weight: 800; }\n.main:active, .btn:active, .chip:active { filter: brightness(0.94); }\n\n.end { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; z-index: 10; overflow: auto; }\n.end h2 { margin: 0; font-size: 20px; }\n.end p { margin: 0; font-size: 14px; }\n.end ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; font-size: 13px; }\n.end li b { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; border: 1.5px solid var(--leaf); background: var(--leaf); }\n.end li.half b { background: linear-gradient(90deg, var(--leaf) 50%, var(--panel) 50%); }\n.end .main { width: min(320px, 100%); }\n.turn { display: none; position: fixed; inset: 0; z-index: 20; background: var(--bg); align-items: center; justify-content: center; padding: 16px; text-align: center; }\n.turn p { margin: 0; font-size: 16px; font-weight: 700; }\n@media (max-height: 521px) { .turn { display: flex; } }   /* 다섯 줄이 다 들어가는 가장 낮은 높이는 522px이다(좁음: 44 + 50 + 254 + 40 + 104, 줄 사이 24, 아래 6) */\n@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }\n\n/* 제품 화면은 같은 다섯 줄의 무대와 조작부를 사용한다. */\n.stage { position:relative; user-select:none; -webkit-touch-callout:none; }\n.screen-panel { height:100%; min-height:0; width:100%; overflow:hidden; }\n#homeBtn, #settingsBtn { min-width:44px; padding:0 8px; }\n#homeBtn { margin-left:auto; }\n.btn:disabled, .main:disabled { opacity:.5; cursor:default; }\n#screenAux { flex:1; min-width:0; gap:6px; }\n#screenAux .btn { flex:1; min-width:44px; padding:0 8px; }\n#g-pots { gap:4px; }\n#g-pots .compact { width:44px; flex:none; padding:0; }\n#g-pots #flatBtn, #g-pots #sharpBtn { padding:0 8px; }\n.garden-map { height:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr)); gap:8px; }\n.garden-tile { position:relative; display:flex; align-items:center; gap:7px; min-width:0; min-height:44px; text-align:left; border:1.5px solid var(--line); border-radius:12px; padding:6px 8px; background:var(--panel); }\n.garden-tile.current { border:2px solid var(--leaf); background:#f7fcf7; }\n.garden-tile.locked { background:#e7ece4; color:var(--ink2); }\n.tile-art { width:38px; height:44px; flex:none; }\n.tile-copy { flex:1; min-width:0; }\n.tile-title { font-size:14px; font-weight:750; line-height:1.25; display:block; }\n.tile-index { font-size:12px; display:inline; }\n.tile-state { position:absolute; right:5px; top:5px; width:14px; height:14px; }\n.tile-dots { display:flex; gap:3px; margin-top:6px; }\n.tile-dots i { width:6px; height:6px; border:1px solid var(--ink2); border-radius:50%; }\n.tile-dots i.full { background:var(--leaf); border-color:var(--leaf); }\n.tile-dots i.half { background:linear-gradient(90deg,var(--leaf) 50%,transparent 50%); }\n.book-menu { height:100%; display:grid; grid-template-rows:repeat(3,minmax(44px,1fr)); gap:10px; }\n.collection-tile { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; border:1.5px solid var(--line); border-radius:12px; padding:8px; background:var(--panel); font-size:14px; min-width:0; min-height:44px; }\n.collection-tile b { font-size:17px; }\n.collection-tile small { font-size:12px; color:var(--ink2); }\n.book-grid { height:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr)); gap:8px; }\n.book-grid .collection-tile { font-size:13px; line-height:1.3; padding:5px; }\n.settings-list { height:100%; display:flex; flex-direction:column; justify-content:center; gap:2px; }\n.setting-row { min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:0 10px; font-size:14px; }\n.setting-row strong { color:var(--leaf); font-size:13px; }\n.visit-end { height:100%; display:flex; flex-direction:column; gap:8px; justify-content:center; }\n.visit-counts { font-size:17px; font-weight:750; margin:0; }\n.visit-jobs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 10px; list-style:none; padding:0; margin:0; }\n.visit-jobs li { display:flex; align-items:center; gap:5px; font-size:13px; }\n.visit-causes { font-size:13px; margin:0; }\n.visit-cards { font-size:13px; line-height:1.5; margin:0; }\n.visit-stamp { color:var(--leaf); font-size:14px; font-weight:700; }\n.test-list { margin:0; padding:4px; columns:2; list-style:none; font-size:12px; line-height:1.5; }\n.less-motion *, .less-motion *::before, .less-motion *::after { animation-duration:0s!important; transition-duration:0s!important; }\n.app[data-day=\"1\"] .flower { border-radius:2px 60% 2px 60%; }\n.app[data-day=\"2\"] .flower { clip-path:polygon(50% 0,65% 30%,100% 35%,75% 60%,80% 100%,50% 80%,20% 100%,25% 60%,0 35%,35% 30%); }\n.app[data-day=\"3\"] .flower { border-radius:50% 0 50% 0; }\n.app[data-day=\"4\"] .flower { transform:rotate(45deg); border-radius:25%; }\n.app[data-day=\"5\"] .flower { border-radius:20% 60%; }\n.app[data-day=\"6\"] .flower { clip-path:polygon(50% 0,60% 30%,90% 10%,70% 45%,100% 55%,65% 65%,70% 100%,50% 75%,20% 100%,30% 65%,0 50%,30% 40%,10% 10%,40% 30%); }\n.app[data-day=\"7\"] .flower { border-radius:50% 50% 10% 10%; }\n.pot.lit .flower { transform:scale(1.25); }\n.visit-stamp { animation:stamp .3s ease-out; }\n@keyframes stamp { from{transform:scale(1.3);opacity:.3} to{transform:scale(1);opacity:1} }\n@media (max-height:619px) {\n  .tile-art { width:28px; height:35px; }\n  .garden-tile { padding:4px 6px; gap:5px; }\n  .tile-title { font-size:13px; }\n  .settings-list { gap:1px; }\n  .visit-end { gap:6px; }\n}\n@media (prefers-reduced-motion:reduce) { *,*::before,*::after {animation-duration:0s!important;transition-duration:0s!important;} }\n#landscape { position:absolute; width:100%; height:90px; left:0; bottom:0; opacity:.45; pointer-events:none; z-index:0; display:none; }\n.stage[data-screen=\"play\"] #landscape,.stage[data-screen=\"free\"] #landscape,.stage[data-screen=\"scene\"] #landscape { display:block; }\n.stage > .staffwin,.stage > .bed,.stage > .screen-panel { z-index:1; }\n.job-done .flower { animation:bloom .4s ease-in-out; }\n.sign.reveal { animation:reveal .18s both; animation-delay:calc(var(--order)*.18s); }\n@keyframes bloom { 30%{transform:rotate(-15deg)} 70%{transform:rotate(15deg)} }\n@keyframes reveal { from{opacity:0} to{opacity:1} }\n@media(max-height:759px) { #landscape {display:none!important;} }\n.less-motion *, .less-motion *::before, .less-motion *::after { animation-delay:0s!important; }\n@media (prefers-reduced-motion:reduce) { *,*::before,*::after {animation-delay:0s!important;} }\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cdiv id=\"app\" class=\"app base\">\n  \u003cheader id=\"hud\" class=\"hud\">\n    \u003cspan id=\"tag\" class=\"tag\">\u003c/span>\n    \u003ch1 id=\"dayName\">조표 정원\u003c/h1>\n    \u003cbutton id=\"homeBtn\" class=\"chip\" type=\"button\" aria-label=\"정원 지도로\">지도\u003c/button>\u003cbutton id=\"settingsBtn\" class=\"chip\" type=\"button\" aria-label=\"설정\">설정\u003c/button>\n    \u003col id=\"dots\" class=\"dots\">\u003c/ol>\n    \u003cbutton id=\"soundBtn\" class=\"chip\" type=\"button\">소리 켜기\u003c/button>\n    \u003cbutton id=\"speedBtn\" class=\"chip\" type=\"button\" aria-label=\"듣기 빠르기 바꾸기\">보통\u003c/button>\n  \u003c/header>\n  \u003csection id=\"card\" class=\"card\" aria-live=\"polite\">\u003cp id=\"cardText\">\u003c/p>\u003c/section>\n  \u003cmain id=\"stage\" class=\"stage\">\n    \u003csvg id=\"landscape\" aria-hidden=\"true\" focusable=\"false\" viewBox=\"0 0 700 100\" xmlns=\"http://www.w3.org/2000/svg\">\u003cpath d=\"M0 70Q150 10 300 70T700 60\" fill=\"none\" stroke=\"var(--line)\" stroke-width=\"2\"/>\u003cpath d=\"M0 85H700M0 98H700M15 75V100M65 75V100M115 75V100M165 75V100M215 75V100M265 75V100M315 75V100M365 75V100M415 75V100M465 75V100M515 75V100M565 75V100M615 75V100M665 75V100\" fill=\"none\" stroke=\"var(--soil-edge)\" stroke-width=\"1.5\"/>\u003c/svg>\n    \u003cdiv id=\"staffWin\" class=\"staffwin\">\u003cdiv id=\"rowLabs\" class=\"rowlabs\" aria-hidden=\"true\" hidden>\u003cspan>\u003cb id=\"lab0\">\u003c/b>\u003c/span>\u003cspan>\u003cb id=\"lab1\">\u003c/b>\u003c/span>\u003c/div>\u003csvg id=\"staff\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\">\u003c/svg>\u003c/div>\n    \u003cdiv id=\"bed\" class=\"bed\" data-mode=\"none\">\n      \u003cdiv id=\"guide\" class=\"guide\" aria-hidden=\"true\">\u003c/div>\n      \u003csvg id=\"bridges\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\">\u003c/svg>\n      \u003cdiv id=\"pots\" class=\"pots\">\u003c/div>\n      \u003cdiv id=\"cells\" class=\"cells\">\u003c/div>\n    \u003c/div>\n    \u003cdiv id=\"screenPanel\" class=\"screen-panel\" hidden>\u003c/div>\n  \u003c/main>\n  \u003cdiv id=\"readout\" class=\"readout plain\" role=\"status\">\n    \u003csvg class=\"ic ic-good\" viewBox=\"0 0 18 18\" aria-hidden=\"true\">\u003ccircle cx=\"9\" cy=\"9\" r=\"8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/>\u003cpath d=\"M5 9.4l2.7 2.7L13 6.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/>\u003c/svg>\n    \u003csvg class=\"ic ic-bad\" viewBox=\"0 0 18 18\" aria-hidden=\"true\">\u003crect x=\"1.5\" y=\"1.5\" width=\"15\" height=\"15\" rx=\"3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/>\u003cpath d=\"M6 6l6 6M12 6l-6 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/>\u003c/svg>\n    \u003csvg class=\"ic ic-warn\" viewBox=\"0 0 18 18\" aria-hidden=\"true\">\u003cpath d=\"M9 2l7.5 13.5h-15z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/>\u003cpath d=\"M9 7v4.2M9 12.8v1.2\" stroke=\"currentColor\" stroke-width=\"2\"/>\u003c/svg>\n    \u003cp id=\"readText\">\u003c/p>\n  \u003c/div>\n  \u003cfooter id=\"ctl\" class=\"ctl\">\n    \u003cdiv class=\"row\">\n      \u003cdiv id=\"g-pots\" class=\"grp\">\u003cbutton id=\"potPrevBtn\" class=\"btn compact\" type=\"button\" data-rich aria-label=\"앞 화분\">◀\u003c/button>\u003cbutton id=\"potNextBtn\" class=\"btn compact\" type=\"button\" data-rich aria-label=\"다음 화분\">▶\u003c/button>\u003cbutton id=\"flatBtn\" class=\"btn\" type=\"button\" data-rich>♭ 내리기\u003c/button>\u003cbutton id=\"sharpBtn\" class=\"btn\" type=\"button\" data-rich>♯ 올리기\u003c/button>\u003c/div>\n      \u003cdiv id=\"g-plot\" class=\"grp\" hidden>\u003cbutton id=\"leftBtn\" class=\"btn\" type=\"button\" data-rich>◀ 왼쪽 칸\u003c/button>\u003cbutton id=\"rightBtn\" class=\"btn\" type=\"button\" data-rich>오른쪽 칸 ▶\u003c/button>\u003c/div>\n      \u003cdiv id=\"g-pick\" class=\"grp\" hidden>\u003cbutton id=\"prevBtn\" class=\"btn\" type=\"button\" data-rich>◀ 앞 화분\u003c/button>\u003cbutton id=\"nextBtn\" class=\"btn\" type=\"button\" data-rich>다음 화분 ▶\u003c/button>\u003c/div>\n      \u003cdiv id=\"g-staff\" class=\"grp\" hidden>\u003cbutton id=\"downBtn\" class=\"btn\" type=\"button\" data-rich>▼ 아래로\u003c/button>\u003cbutton id=\"upBtn\" class=\"btn\" type=\"button\" data-rich>▲ 위로\u003c/button>\u003c/div>\n      \u003cdiv id=\"g-choice\" class=\"grp\" hidden>\u003cbutton id=\"opt0\" class=\"btn opt\" type=\"button\">\u003c/button>\u003cbutton id=\"opt1\" class=\"btn opt\" type=\"button\">\u003c/button>\u003cbutton id=\"opt2\" class=\"btn opt\" type=\"button\">\u003c/button>\u003c/div>\n      \u003cdiv id=\"g-done\" class=\"grp\" hidden>\u003cspan class=\"mark\">\u003ci id=\"markDot\" class=\"dot\">\u003c/i>\u003cspan id=\"mark\">\u003c/span>\u003c/span>\u003c/div>\n      \u003cdiv id=\"screenAux\" class=\"grp\" hidden>\u003c/div>\n      \u003cbutton id=\"listenBtn\" class=\"btn\" type=\"button\">듣기\u003c/button>\n    \u003c/div>\n    \u003cbutton id=\"mainBtn\" class=\"main\" type=\"button\">확정\u003c/button>\n  \u003c/footer>\n\u003c/div>\n\u003cdiv id=\"end\" class=\"end\" hidden>\n  \u003ch2>오늘의 정원 일을 마쳤어요\u003c/h2>\n  \u003cp id=\"endSum\">\u003c/p>\n  \u003cul id=\"endList\">\u003c/ul>\n  \u003cp id=\"endCauses\">\u003c/p>\n  \u003cp id=\"endTests\">\u003c/p>\n  \u003cbutton id=\"againBtn\" class=\"main\" type=\"button\">처음부터\u003c/button>\n\u003c/div>\n\u003cdiv id=\"turn\" class=\"turn\" role=\"alert\">\u003cp>화면이 낮아요. 폰을 세로로 돌려 주세요.\u003c/p>\u003c/div>\n\u003cscript>","\u003c/script>\n\u003c/body>\n\u003c/html>\n"];
+const BUILD_FRAME = ["\u003c!doctype html>\n\u003chtml lang=\"ko\">\n\u003chead>\n\u003cmeta charset=\"utf-8\">\n\u003cmeta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n\u003ctitle>조표 정원 · 음악이 자라는 작은 정원\u003c/title>\n\u003cmeta name=\"description\" content=\"음이름 화분을 가꾸며 조표, 장음계와 단음계, 조옮김을 배우는 음악이론 게임\">\n\u003cmeta name=\"theme-color\" content=\"#315b48\">\n\u003cstyle>\n:root { --bg: #eef3ea; --panel: #ffffff; --line: #bfcab9; --ink: #1c2a22; --ink2: #4a5a50; --soil: #e9dcc3; --soil-edge: #b79c6c; --cell: #fbf7ec; --cell-b: #39443e; --board: #f7ecd2; --board-edge: #a8823f; --leaf: #1f6b4a; --leaf-soft: #dcefe3; --good: #1f6b3e; --warn: #8a5200; --bad: #a8362a; --lit: #ffd35c; --acc: #1d5fa8; --acc-soft: #dbe8f7; --pot: #8a4f26; }\n* { box-sizing: border-box; }\nhtml, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: system-ui, -apple-system, \"Apple SD Gothic Neo\", \"Noto Sans KR\", \"Malgun Gothic\", sans-serif; word-break: keep-all; -webkit-text-size-adjust: 100%; overflow: hidden; }\nbutton { font: inherit; color: inherit; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }\n[hidden] { display: none !important; }\n:focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }\n.sg { height: 1.15em; width: 0.46em; vertical-align: -0.22em; fill: currentColor; margin: 0 0.03em; }\n.tri { height: 0.72em; width: 0.72em; vertical-align: -0.02em; fill: currentColor; }\n.dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--leaf); background: var(--leaf); margin-right: 6px; flex: none; }\n.dot.half { background: linear-gradient(90deg, var(--leaf) 50%, var(--panel) 50%); }\n\n/* 틀: 다섯 줄. 무대만 늘어난다 */\n.app { height: 100vh; height: 100dvh; max-width: 720px; margin: 0 auto; padding: 0 12px 8px; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 44px 56px minmax(0, 1fr) 40px 104px; row-gap: 8px; }\n.app.narrow { grid-template-rows: 44px 50px minmax(0, 1fr) 40px 104px; row-gap: 6px; padding-bottom: 6px; }\n\n.hud { display: flex; align-items: center; gap: 8px; min-width: 0; }\n.hud h1 { font-size: 15px; margin: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 0 1 auto; min-width: 0; }\n.dots { display: flex; gap: 3px; list-style: none; margin: 0; padding: 0; flex: 1 1 auto; justify-content: flex-end; }\n.dots li { width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--ink2); background: transparent; }\n.dots li.now { border-color: var(--leaf); box-shadow: 0 0 0 2px var(--leaf-soft); background: var(--panel); }\n.dots li.full { background: var(--leaf); border-color: var(--leaf); }\n.dots li.half { background: linear-gradient(90deg, var(--leaf) 50%, var(--panel) 50%); border-color: var(--leaf); }\n.chip { height: 44px; min-width: 52px; padding: 0 10px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--panel); font-size: 13px; font-weight: 600; white-space: nowrap; flex: none; }\n#soundBtn { border-color: var(--warn); color: var(--warn); }\n.app.nosound #speedBtn { display: none; }\n@media (max-width: 419px) { .hud h1 { display: none; } }\n\n.card { display: flex; align-items: center; background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; padding: 0 12px; min-height: 0; overflow: hidden; }\n.tag { flex: none; font-size: 13px; font-weight: 800; color: var(--leaf); background: var(--leaf-soft); border-radius: 8px; padding: 5px 8px; white-space: nowrap; }\n.card p { margin: 0; font-size: 15px; line-height: 1.35; font-weight: 600; }\n.app.narrow .card p { font-size: 14px; }\n\n.stage { display: flex; flex-direction: column; justify-content: center; gap: 8px; min-height: 0; }\n.app.roomy .stage { gap: 16px; }\n.staffwin { position: relative; background: var(--panel); border: 1.5px solid var(--line); border-radius: 12px; flex: none; }\n.rowlabs { position: absolute; left: 0; right: 0; top: -11px; display: flex; gap: 8px; pointer-events: none; }\n.rowlabs span { flex: 1 1 0; min-width: 0; }\n.rowlabs b { display: inline-block; margin-left: 8px; font-size: 12px; font-weight: 700; line-height: 16px; color: var(--ink2); background: var(--panel); border: 1.5px solid var(--line); border-radius: 8px; padding: 1px 7px; }\n#staff { display: block; }\n.ln { stroke: var(--ink2); stroke-width: 1; }\n.bl { stroke: var(--ink); stroke-width: 1.4; }\n.bl.thick { stroke-width: 3; }\n.clef path { fill: none; stroke: var(--ink); stroke-width: 0.17; stroke-linecap: round; stroke-linejoin: round; }\n.clef circle, .sign, .acc, .hd { fill: var(--ink); }\n.board { fill: var(--board); stroke: var(--board-edge); stroke-width: 1.2; }\n.board.gate { stroke-width: 2.4; }\n.halo { fill: var(--acc-soft); stroke: var(--acc); stroke-width: 1.6px; vector-effect: non-scaling-stroke; }\n.nt.ring .halo { fill: none; stroke-dasharray: 4 3; }\n.sign.ghost path, .nt.ghost .hd { fill: var(--acc); }\n.nt.ghost .stem { stroke: var(--acc); }\n.hole { fill: var(--panel); }\n.stem { stroke: var(--ink); stroke-width: 1.4; }\n.nt.lit .hd { fill: var(--acc); }\n.nt.lit .stem { stroke: var(--acc); stroke-width: 2.4; }\n.ask { fill: var(--acc-soft); stroke: var(--acc); stroke-width: 1.4; stroke-dasharray: 4 3; }\n.q { fill: var(--acc); font-weight: 800; }\n\n/* 꽃밭: 본 · 다리 · 화분 · 칸 */\n.bed { position: relative; background: var(--soil); border: 1.5px solid var(--soil-edge); border-radius: 12px; flex: none; overflow: hidden; }\n.guide { position: relative; height: 20px; margin-top: 4px; }\n.seg { position: absolute; top: 0; height: 20px; border: 1.5px solid var(--leaf); border-radius: 5px; font-size: 12px; font-weight: 700; line-height: 17px; text-align: center; color: var(--ink); background: var(--leaf-soft); }\n.seg.half { background: #fff1c2; border-color: var(--warn); }\n#bridges { display: block; width: 100%; height: 22px; margin-top: 2px; }\n.bed[data-mode=\"plot\"] #bridges, .bed[data-mode=\"plot\"] .guide, .guide.off { visibility: hidden; }\n.arc { fill: none; stroke: var(--ink2); stroke-width: 1.6; }\n.arc.hot { stroke: var(--acc); stroke-width: 3; }\n.gl { font-size: 12px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--soil); stroke-width: 4px; }\n.gl.hot { fill: var(--acc); font-size: 14px; }\n.pots { position: relative; height: 62px; }\n.app.base .pots { height: 68px; }\n.app.roomy .pots { height: 84px; }\n.app.roomy .cells { height: 44px; }\n.app.roomy .pot .lbl { font-size: 15px; line-height: 18px; }\n.app.roomy .pot .flower { width: 17px; height: 17px; }\n.app.roomy .pot .body { width: 22px; height: 16px; }\n.pot { position: absolute; bottom: 0; width: 44px; margin-left: -22px; height: 100%; background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; transition: left 0.18s ease; }\n.pot .lbl { font-size: 13px; font-weight: 800; line-height: 16px; padding: 0 1px; border-radius: 5px; white-space: nowrap; color: var(--ink); border: 1px solid transparent; }\n.pot .flower { width: 14px; height: 14px; border-radius: 50%; background: hsl(var(--hue) 55% 36%); border: 2px solid #fff; margin-top: 1px; flex: none; }\n.pot .stalk { width: 2px; height: 6px; background: var(--leaf); flex: none; }\n.pot .body { width: 18px; height: 13px; background: var(--pot); clip-path: polygon(0 0, 100% 0, 82% 100%, 18% 100%); flex: none; }\n.pot.lock .body { background: var(--ink); }\n.pot.stack { transform: translateY(-20px); }\n.pot.sel .lbl { background: var(--panel); border-color: var(--acc); color: var(--acc); }\n.pot.sel .flower { box-shadow: 0 0 0 2.5px var(--acc); }\n.pot.lit .flower { background: var(--lit); border-color: var(--ink); transform: scale(1.25); }\n.bed[data-mode=\"none\"] .pot, .bed[data-mode=\"plot\"] .pot { cursor: default; }\n.cells { position: relative; height: 36px; border-top: 1.5px solid var(--soil-edge); }\n.cell { position: absolute; top: 0; width: calc(100% / 13); height: 100%; background: var(--cell); border: 0; border-right: 1px solid var(--soil-edge); padding: 0; display: flex; align-items: flex-end; justify-content: center; }\n.cell span { font-size: 12px; font-weight: 700; color: var(--ink2); line-height: 15px; }\n.cell.black { background: var(--cell-b); height: 64%; border-radius: 0 0 4px 4px; box-shadow: 0 1px 0 var(--soil-edge); }\n.bed:not([data-mode=\"plot\"]) .cell { cursor: default; }\n.cell.on { box-shadow: inset 0 0 0 3px var(--acc); z-index: 1; }\n.cell.black.on { box-shadow: inset 0 0 0 3px var(--lit); }\n.seed { position: absolute; bottom: 16px; width: 10px; height: 7px; margin-left: -5px; border-radius: 50%; background: var(--ink); border: 1.5px solid var(--panel); z-index: 2; pointer-events: none; }\n.seed0 { background: var(--panel); border-color: var(--ink); }\n.cursor { position: absolute; top: -17px; margin-left: -7px; width: 0; height: 0; border-left: 7px solid transparent; border-right: 7px solid transparent; border-top: 12px solid var(--acc); z-index: 3; pointer-events: none; }\n.cursor b { position: absolute; left: -22px; top: -36px; width: 44px; text-align: center; font-size: 14px; font-weight: 800; color: var(--acc); font-style: normal; }\n\n.readout { margin: 0; display: flex; align-items: center; gap: 6px; min-height: 0; overflow: hidden; }\n.readout p { margin: 0; font-size: 13.5px; line-height: 1.4; }\n.readout svg.ic { flex: none; width: 18px; height: 18px; display: none; }\n.readout.good { color: var(--good); } .readout.good .ic-good { display: block; }\n.readout.bad { color: var(--bad); } .readout.bad .ic-bad { display: block; }\n.readout.warn { color: var(--warn); } .readout.warn .ic-warn { display: block; }\n\n.ctl { display: grid; grid-template-rows: 44px 52px; row-gap: 8px; }\n.row { display: flex; gap: 6px; min-width: 0; }\n.grp { display: flex; gap: 6px; flex: 1 1 auto; min-width: 0; }\n.btn { flex: 1 1 0; min-width: 44px; height: 44px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--panel); font-size: 14px; font-weight: 700; padding: 0 4px; white-space: nowrap; }\n.btn.on { border-color: var(--leaf); background: var(--leaf-soft); box-shadow: inset 0 0 0 1.5px var(--leaf); }\n#listenBtn { flex: 0 0 78px; }\n.mark { flex: 1; display: flex; align-items: center; font-size: 13.5px; font-weight: 700; color: var(--ink2); padding-left: 4px; }\n.main { height: 52px; border-radius: 12px; border: 0; background: var(--leaf); color: #fff; font-size: 17px; font-weight: 800; }\n.main:active, .btn:active, .chip:active { filter: brightness(0.94); }\n\n.end { position: fixed; inset: 0; background: var(--bg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 16px; z-index: 10; overflow: auto; }\n.end h2 { margin: 0; font-size: 20px; }\n.end p { margin: 0; font-size: 14px; }\n.end ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; font-size: 13px; }\n.end li b { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; border: 1.5px solid var(--leaf); background: var(--leaf); }\n.end li.half b { background: linear-gradient(90deg, var(--leaf) 50%, var(--panel) 50%); }\n.end .main { width: min(320px, 100%); }\n.turn { display: none; position: fixed; inset: 0; z-index: 20; background: var(--bg); align-items: center; justify-content: center; padding: 16px; text-align: center; }\n.turn p { margin: 0; font-size: 16px; font-weight: 700; }\n@media (max-height: 521px) { .turn { display: flex; } }   /* 다섯 줄이 다 들어가는 가장 낮은 높이는 522px이다(좁음: 44 + 50 + 254 + 40 + 104, 줄 사이 24, 아래 6) */\n@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }\n\n/* 제품 화면은 같은 다섯 줄의 무대와 조작부를 사용한다. */\n.stage { position:relative; user-select:none; -webkit-touch-callout:none; }\n.screen-panel { height:100%; min-height:0; width:100%; overflow:hidden; }\n#homeBtn, #settingsBtn { min-width:44px; padding:0 8px; }\n#homeBtn { margin-left:auto; }\n.btn:disabled, .main:disabled { opacity:.5; cursor:default; }\n#screenAux { flex:1; min-width:0; gap:6px; }\n#screenAux .btn { flex:1; min-width:44px; padding:0 8px; }\n#g-pots { gap:4px; }\n#g-pots .compact { width:44px; flex:none; padding:0; }\n#g-pots #flatBtn, #g-pots #sharpBtn { padding:0 8px; }\n.garden-map { height:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr)); gap:8px; }\n.garden-tile { position:relative; display:flex; align-items:center; gap:7px; min-width:0; min-height:44px; text-align:left; border:1.5px solid var(--line); border-radius:12px; padding:6px 8px; background:var(--panel); }\n.garden-tile.current { border:2px solid var(--leaf); background:#f7fcf7; }\n.garden-tile.locked { background:#e7ece4; color:var(--ink2); }\n.tile-art { width:38px; height:44px; flex:none; }\n.tile-copy { flex:1; min-width:0; }\n.tile-title { font-size:14px; font-weight:750; line-height:1.25; display:block; }\n.tile-index { font-size:12px; display:inline; }\n.tile-state { position:absolute; right:5px; top:5px; width:14px; height:14px; }\n.tile-dots { display:flex; gap:3px; margin-top:6px; }\n.tile-dots i { width:6px; height:6px; border:1px solid var(--ink2); border-radius:50%; }\n.tile-dots i.full { background:var(--leaf); border-color:var(--leaf); }\n.tile-dots i.half { background:linear-gradient(90deg,var(--leaf) 50%,transparent 50%); }\n.book-menu { height:100%; display:grid; grid-template-rows:repeat(3,minmax(44px,1fr)); gap:10px; }\n.collection-tile { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:6px; border:1.5px solid var(--line); border-radius:12px; padding:8px; background:var(--panel); font-size:14px; min-width:0; min-height:44px; }\n.collection-tile b { font-size:17px; }\n.collection-tile small { font-size:12px; color:var(--ink2); }\n.book-grid { height:100%; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); grid-template-rows:repeat(4,minmax(0,1fr)); gap:8px; }\n.book-grid .collection-tile { font-size:13px; line-height:1.3; padding:5px; }\n.settings-list { height:100%; display:flex; flex-direction:column; justify-content:center; gap:2px; }\n.setting-row { min-height:44px; display:flex; align-items:center; justify-content:space-between; gap:8px; width:100%; background:var(--panel); border:1px solid var(--line); border-radius:8px; padding:0 10px; font-size:14px; }\n.setting-row strong { color:var(--leaf); font-size:13px; }\n.visit-end { height:100%; display:flex; flex-direction:column; gap:8px; justify-content:center; }\n.visit-counts { font-size:17px; font-weight:750; margin:0; }\n.visit-jobs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px 10px; list-style:none; padding:0; margin:0; }\n.visit-jobs li { display:flex; align-items:center; gap:5px; font-size:13px; }\n.visit-causes { font-size:13px; margin:0; }\n.visit-cards { font-size:13px; line-height:1.5; margin:0; }\n.visit-stamp { color:var(--leaf); font-size:14px; font-weight:700; }\n.test-list { margin:0; padding:4px; columns:2; list-style:none; font-size:12px; line-height:1.5; }\n.less-motion *, .less-motion *::before, .less-motion *::after { animation-duration:0s!important; transition-duration:0s!important; }\n.app[data-day=\"1\"] .flower { border-radius:2px 60% 2px 60%; }\n.app[data-day=\"2\"] .flower { clip-path:polygon(50% 0,65% 30%,100% 35%,75% 60%,80% 100%,50% 80%,20% 100%,25% 60%,0 35%,35% 30%); }\n.app[data-day=\"3\"] .flower { border-radius:50% 0 50% 0; }\n.app[data-day=\"4\"] .flower { transform:rotate(45deg); border-radius:25%; }\n.app[data-day=\"5\"] .flower { border-radius:20% 60%; }\n.app[data-day=\"6\"] .flower { clip-path:polygon(50% 0,60% 30%,90% 10%,70% 45%,100% 55%,65% 65%,70% 100%,50% 75%,20% 100%,30% 65%,0 50%,30% 40%,10% 10%,40% 30%); }\n.app[data-day=\"7\"] .flower { border-radius:50% 50% 10% 10%; }\n.pot.lit .flower { transform:scale(1.25); }\n.visit-stamp { animation:stamp .3s ease-out; }\n@keyframes stamp { from{transform:scale(1.3);opacity:.3} to{transform:scale(1);opacity:1} }\n@media (max-height:619px) {\n  .tile-art { width:28px; height:35px; }\n  .garden-tile { padding:4px 6px; gap:5px; }\n  .tile-title { font-size:13px; }\n  .settings-list { gap:1px; }\n  .visit-end { gap:6px; }\n}\n@media (prefers-reduced-motion:reduce) { *,*::before,*::after {animation-duration:0s!important;transition-duration:0s!important;} }\n#landscape { position:absolute; width:100%; height:90px; left:0; bottom:0; opacity:.45; pointer-events:none; z-index:0; display:none; }\n.stage[data-screen=\"play\"] #landscape,.stage[data-screen=\"free\"] #landscape,.stage[data-screen=\"scene\"] #landscape { display:block; }\n.stage > .staffwin,.stage > .bed,.stage > .screen-panel { z-index:1; }\n.job-done .flower { animation:bloom .4s ease-in-out; }\n.sign.reveal { animation:reveal .18s both; animation-delay:calc(var(--order)*.18s); }\n@keyframes bloom { 30%{transform:rotate(-15deg)} 70%{transform:rotate(15deg)} }\n@keyframes reveal { from{opacity:0} to{opacity:1} }\n@media(max-height:759px) { #landscape {display:none!important;} }\n.less-motion *, .less-motion *::before, .less-motion *::after { animation-delay:0s!important; }\n@media (prefers-reduced-motion:reduce) { *,*::before,*::after {animation-delay:0s!important;} }\n\n/* 정원 디오라마. 악보와 꽃밭은 곧은 정면 좌표를 유지한다. */\n:root {\n  --paper: #fffaf0;\n  --paper-edge: #bca782;\n  --garden-cast: 0 2px 0 #c2b493, 0 5px 13px #30463218;\n  --deep-leaf: #265c44;\n  --leaf-ink: #233f31;\n  --tile-ground: #e6edda;\n}\nbody {\n  position: relative;\n  isolation: isolate;\n  background: #dee8d9;\n}\nbody::before {\n  content: \"\";\n  position: absolute;\n  z-index: -1;\n  inset: 0;\n  pointer-events: none;\n  background: linear-gradient(180deg, #f9f1df12, #f7f3dc32 62%, #c1cab543),\n              url(\"assets/garden/desktop-day.webp\") center / cover no-repeat;\n}\n@media (max-width: 600px) and (orientation: portrait) {\n  body::before { background-image: linear-gradient(180deg, #f9f1df1c, #f7f3dc24 60%, #c1cab534), url(\"assets/garden/mobile-day.webp\"); }\n}\n@media (min-width: 601px) {\n  body:has(.stage[data-screen=\"end\"])::before {\n    background-image: linear-gradient(180deg, #f5e8d910, #e2d4be33), url(\"assets/garden/desktop-dusk.webp\");\n  }\n}\n.app {\n  position: relative;\n  width: 100%;\n  padding-inline: 12px;\n  color: var(--leaf-ink);\n}\n.hud { gap: 6px; }\n.hud h1 {\n  font-family: \"Apple SD Gothic Neo\", \"Malgun Gothic\", system-ui, sans-serif;\n  font-weight: 800;\n  letter-spacing: -.045em;\n  color: var(--leaf-ink);\n}\n.hud .tag {\n  border: 1px solid #84a689;\n  background: #e5f1dd;\n  color: #294c36;\n  border-radius: 20px;\n  line-height: 1.15;\n}\n.app:has(.stage[data-screen=\"map\"]) .hud h1 {\n  display: block;\n  white-space: nowrap;\n  flex: 1 1 auto;\n  font-family: Georgia, \"AppleMyungjo\", \"Batang\", \"Noto Serif CJK KR\", serif;\n  font-weight: 700;\n  font-size: clamp(20px, 3vw, 34px);\n}\n.app:has(.stage[data-screen=\"map\"]) .dots { display: none; }\n.chip, .btn {\n  border: 1px solid #a9b49a;\n  border-bottom-color: #96a184;\n  border-radius: 10px;\n  background: linear-gradient(#fffef7, #f5f1e3);\n  box-shadow: inset 0 1px 0 #fff, 0 2px 0 #62765025;\n  color: #284332;\n  line-height: 1.2;\n}\n.chip { white-space: nowrap; }\n.main {\n  border: 1px solid #2f6249;\n  border-bottom: 3px solid #224d3a;\n  background: linear-gradient(175deg, #407852, #2c6244);\n  box-shadow: inset 0 1px 0 #8bb192a8, 0 3px 8px #30463220;\n  border-radius: 12px;\n  letter-spacing: -.025em;\n}\n.btn.on, .btn[aria-pressed=\"true\"] {\n  color: #234d32;\n  border-color: #4b8154;\n  background: #dfefd7;\n  box-shadow: inset 0 0 0 1px #4b8154;\n}\n.card, .staffwin, .bed { box-shadow: var(--garden-cast); }\n.card {\n  background: linear-gradient(100deg, #fffdf5, #fff7e6);\n  border: 1px solid var(--paper-edge);\n  border-inline-start: 4px solid #ba7953;\n  border-radius: 12px;\n}\n.readout {\n  padding-inline: 8px;\n  border-radius: 10px;\n  background: #fffaf0f0;\n  color: var(--ink);\n}\n.readout.good { background: #f0f7e9; }\n.readout.warn { background: #fff4db; }\n.readout.bad { background: #fff1e8; }\n.staffwin {\n  border: 1px solid #aa9c7b;\n  background: #fffef9;\n  border-radius: 12px;\n}\n.bed {\n  border-color: #a88b60;\n  border-radius: 12px;\n  background: linear-gradient(180deg, #eee2c9, #eadcc2 47%, #ddc8a5);\n}\n.cell { background: linear-gradient(90deg,#fffdf4,#f6edd8); }\n.cell.black { background: linear-gradient(90deg,#35443b,#46564a 55%,#34443b); }\n.cell.on { outline: 2px solid var(--acc); outline-offset: -3px; }\n.rowlabs b { background: var(--paper); color: #364938; }\n#screenPanel { position: relative; }\n#stage #landscape { display: none; }\n.garden-scenery { display: none; pointer-events: none; }\n\n.garden-map {\n  gap: clamp(6px, 1.1vw, 12px);\n  padding: 2px 2px 5px;\n}\n.garden-tile {\n  --tile-ground: #e5efdc;\n  overflow: hidden;\n  isolation: isolate;\n  border: 1px solid #a9b299;\n  border-radius: 14px;\n  color: var(--leaf-ink);\n  gap: 5px;\n  padding: 5px 7px;\n  background: linear-gradient(140deg, var(--tile-ground), #f9f6e9 78%);\n  box-shadow: inset 0 1px 0 #fff9, 0 2px 0 #78866540, 0 4px 9px #334d3520;\n}\n.garden-tile:nth-child(3n+2) { --tile-ground: #e1ede8; }\n.garden-tile:nth-child(3n) { --tile-ground: #f1e4d2; }\n.garden-tile.current {\n  border: 2px solid #467750;\n  background: linear-gradient(145deg, #d3e6bb, #fcf7e4 83%);\n  box-shadow: inset 0 0 0 2px #fff9, 0 2px 0 #658259, 0 5px 10px #334d3525;\n}\n.garden-tile.locked {\n  color: #435849;\n  background: linear-gradient(135deg, #e3e9dd, #f1f2e7 80%);\n}\n.garden-tile.locked .map-art { filter: saturate(.62); }\n.map-art, .tile-art.map-art {\n  flex: 0 0 auto;\n  width: clamp(40px, 14vw, 108px);\n  max-width: 44%;\n  height: 89%;\n  max-height: 124px;\n  pointer-events: none;\n  object-fit: contain;\n  object-position: center;\n}\n.tile-copy { display: block; min-width: 0; }\n.tile-index {\n  display: inline-block;\n  font-size: 12px;\n  line-height: 1.15;\n  font-weight: 700;\n  color: #4d684f;\n}\n.tile-title { margin-top: 2px; font-weight: 750; letter-spacing: -.045em; }\n.tile-state { color: #456b50; }\n.tile-dots { gap: 2px; margin-top: 4px; }\n.tile-dots i { width: 5px; height: 5px; border-color: #687d67; }\n.tile-dots i.full { border-color: var(--deep-leaf); background: var(--deep-leaf); }\n.garden-tile:focus-visible, .collection-tile:focus-visible {\n  outline-offset: -4px;\n  outline-width: 3px;\n}\n\n.app .pot:has(.pot-art) .flower {\n  display: block;\n  flex: 0 1 auto;\n  width: 44px;\n  height: min(65%, 48px);\n  border: 0;\n  margin: 1px 0 0;\n  padding: 0;\n  background: transparent;\n  border-radius: 0;\n  transform: none;\n  transform-origin: center bottom;\n  clip-path: none;\n  box-shadow: none;\n}\n.pot .pot-art {\n  display: block;\n  width: 100%;\n  height: 100%;\n  object-fit: contain;\n  object-position: center bottom;\n  pointer-events: none;\n  user-select: none;\n  transform-origin: center bottom;\n}\n.app.roomy .pot:has(.pot-art) .flower { height: min(70%, 59px); width: clamp(44px, 10vw, 59px); }\n.pot:has(.pot-art) :is(.stalk, .body) { display: none; }\n.pot .lbl {\n  position: relative;\n  z-index: 1;\n  color: #243e2d;\n  font-variant-numeric: tabular-nums;\n  background: #fffaf1e8;\n  border-color: #cbb998;\n  border-radius: 5px;\n}\n.pot.sel .lbl { background: #fffefa; border-color: var(--acc); outline: 1px solid var(--acc); }\n.pot.sel .pot-art { filter: drop-shadow(1px 0 var(--acc)) drop-shadow(-1px 0 var(--acc)); }\n.pot.lit .pot-art { transform: scale(1.12); filter: drop-shadow(0 -1px 1px #77541f) drop-shadow(0 0 3px #ffa91a); }\n.pot.lit .lbl { background: #ffdc77; border-color: #a76c18; }\n.pot.lock .lbl { border-bottom: 2px solid #243b30; }\n.job-done .pot-art { animation: bloom .4s ease-in-out; }\n.collection-tile, .setting-row {\n  background: #fffaf0;\n  border-color: #aebb9f;\n  box-shadow: inset 0 1px #fff9, 0 2px 0 #66785522;\n  color: var(--leaf-ink);\n}\n.collection-tile:disabled {\n  color: #506352;\n  background: #e6ece0;\n  cursor: default;\n}\n.book-menu .collection-tile {\n  position: relative;\n  display: grid;\n  grid-template: auto auto / minmax(52px, 108px) minmax(0,1fr);\n  place-content: center;\n  align-items: end;\n  column-gap: 12px;\n  row-gap: 4px;\n  text-align: left;\n  overflow: hidden;\n}\n.collection-art { grid-column: 1; grid-row: 1/3; align-self: center; justify-self: center; height: 100%; max-height: 86px; width: 100%; object-fit: contain; }\n.book-menu .collection-tile .book-icon { display: none; }\n.book-menu .collection-tile small { grid-column: 2; align-self: start; }\n.book-menu, .book-grid { padding: 2px 2px 4px; }\n.book-menu .collection-tile { background: linear-gradient(145deg, #edf3e3, #fff8e8); }\n.settings-list { padding-inline: 2px; }\n.visit-end {\n  background: linear-gradient(145deg, #fffdf2, #f3ecd4);\n  border: 1px solid #aeaa8d;\n  border-radius: 15px;\n  padding: clamp(10px, 2vw, 24px);\n  box-shadow: inset 0 0 0 3px #fff9;\n}\n@media (hover: hover) {\n  .garden-tile:not(.locked):hover {\n    border-color: #49734c;\n    box-shadow: inset 0 0 0 1px #739d6a, 0 3px 7px #3c5c3b29;\n  }\n  .chip:hover, .btn:not(:disabled):hover, .collection-tile:not(:disabled):hover, .setting-row:hover {\n    border-color: #65835f;\n    background-color: #f6faec;\n  }\n  .main:not(:disabled):hover { background: linear-gradient(175deg, #3e7950, #23583c); }\n}\n@media (max-width: 560px) {\n  .hud { gap: 4px; }\n  .chip, #homeBtn, #settingsBtn, #modelsBtn, #fullscreenBtn {\n    min-width: 44px;\n    padding: 0 5px;\n    font-size: 12px;\n  }\n  #fullscreenBtn {\n    position: relative;\n    font-size: 0;\n  }\n  #fullscreenBtn::before {\n    content: \"\";\n    display: inline-block;\n    width: 16px;\n    height: 16px;\n    background:\n      linear-gradient(currentColor,currentColor) top left/6px 2px,\n      linear-gradient(currentColor,currentColor) top left/2px 6px,\n      linear-gradient(currentColor,currentColor) top right/6px 2px,\n      linear-gradient(currentColor,currentColor) top right/2px 6px,\n      linear-gradient(currentColor,currentColor) bottom left/6px 2px,\n      linear-gradient(currentColor,currentColor) bottom left/2px 6px,\n      linear-gradient(currentColor,currentColor) bottom right/6px 2px,\n      linear-gradient(currentColor,currentColor) bottom right/2px 6px;\n    background-repeat: no-repeat;\n  }\n  .app:has(.stage[data-screen=\"map\"]) .hud .tag { display: none; }\n  .app:has(.stage[data-screen=\"map\"]) .hud h1 { font-size: 21px; }\n  .hud .dots { gap: 2px; }\n  .dots li { width: 6px; height: 6px; flex-shrink: 0; }\n  .btn { font-size: 13px; }\n  #g-pots #flatBtn, #g-pots #sharpBtn { padding-inline: 2px; }\n  #listenBtn { flex-basis: 54px; }\n}\n@media (max-width: 375px) {\n  .hud { gap: 2px; }\n  .tag { padding: 4px; }\n  .dots { flex-wrap: wrap; align-content: center; }\n  .tile-state { width: 11px; height: 11px; top: 4px; right: 4px; }\n  .map-art, .tile-art.map-art { width: 37px; }\n  .tile-dots { gap: 2px; }\n  .tile-dots i { width: 4px; height: 4px; }\n}\n@media (min-width: 610px) {\n  .app { max-width: 900px; padding-inline: clamp(14px, 2.6vw, 32px); }\n  .garden-map { grid-template-columns: repeat(4,minmax(0,1fr)); grid-template-rows: repeat(2,minmax(0,1fr)); }\n  .garden-tile { flex-direction: column; justify-content: flex-end; align-items: stretch; padding: 8px 10px; gap: 0; }\n  .map-art, .tile-art.map-art {\n    width: 100%;\n    max-width: 100%;\n    min-height: 0;\n    max-height: none;\n    height: 0;\n    flex: 1 1 0;\n  }\n  .garden-tile > .tile-copy { flex: 0 0 auto; }\n  .tile-title { font-size: clamp(14px, 1.5vw, 20px); }\n  .tile-state { width: 16px; height: 16px; right: 9px; top: 9px; }\n  .tile-dots { margin-top: 5px; }\n  .tile-dots i { width: 6px; height: 6px; }\n  .book-menu { grid-template: minmax(0,1fr) / repeat(3,minmax(0,1fr)); }\n  .book-menu .collection-tile { display:flex; flex-direction:column; align-items:center; text-align:center; }\n  .book-menu .collection-art { height: clamp(54px,16vh,150px); max-height:150px; }\n  .book-grid { grid-template: repeat(2,minmax(0,1fr)) / repeat(4,minmax(0,1fr)); }\n}\n@media (min-width: 800px) and (min-height: 600px) {\n  .app { padding-top: 9px; padding-bottom: 12px; }\n  .app:has(.stage[data-screen=\"map\"]) { max-width: 1140px; }\n  .app:has(.stage[data-screen=\"map\"]) .card { max-width: 100%; }\n  .hud { gap: 9px; }\n  .garden-tile { padding: 12px 15px; border-radius: 16px; }\n  .tile-copy { position: relative; }\n  .tile-index { font-size: 13px; }\n  .tile-dots { margin-top: 7px; gap: 3px; }\n}\n@media (min-height: 760px) {\n  .stage:has(.bed:not([hidden])) .garden-scenery {\n    display: flex;\n    position: relative;\n    align-items: flex-end;\n    justify-content: center;\n    gap: 4px;\n    width: 100%;\n    height: clamp(54px, 10vh, 118px);\n    flex: 0 0 auto;\n    order: 2;\n  }\n  .stage .staffwin { order: 1; }\n  .stage .bed { order: 3; }\n  .scenery-building { height: 100%; width: auto; max-width: 45%; object-fit: contain; object-position: center bottom; }\n  .scenery-props { display: flex; align-items: flex-end; justify-content: center; height: 42%; max-width: 38%; gap: 4px; }\n  .scenery-props img, img.scenery-props { width: auto; max-width: 40px; max-height: 100%; object-fit: contain; }\n}\n@media (min-height: 735px) and (min-width: 800px) {\n  .app { padding-top: 14px; padding-bottom: 16px; }\n  .app:has(.stage[data-screen=\"map\"]) .tile-title { font-size: 20px; }\n}\n@media (orientation: landscape) and (max-height: 521px) and (min-width: 540px) {\n  .turn { display: none; }\n  .app, .app.narrow {\n    max-width: 1080px;\n    padding: 4px 8px;\n    gap: 5px 10px;\n    grid-template: \"hud hud\" 44px \"stage card\" minmax(50px,1fr) \"stage read\" minmax(48px,.75fr) \"stage controls\" auto / minmax(0,1.42fr) minmax(226px,1fr);\n  }\n  .hud { grid-area: hud; }\n  .stage { grid-area: stage; gap: 4px; }\n  .card { grid-area: card; align-self: end; min-height: 50px; padding-block: 4px; }\n  .readout { grid-area: read; align-self: start; min-height: 42px; }\n  .ctl { grid-area: controls; height: 102px; align-self: center; }\n  .btn { font-size: 12px; }\n  #listenBtn { flex-basis: 44px; }\n  #g-pots { gap: 2px; }\n  #g-pots #flatBtn, #g-pots #sharpBtn, #screenAux .btn { padding-inline: 1px; }\n  .row, .grp, #screenAux { gap: 2px; }\n  .garden-map, .book-grid { grid-template: repeat(4,minmax(0,1fr)) / repeat(2,minmax(0,1fr)); gap: 4px; }\n  .garden-tile { flex-direction: row; align-items: center; padding: 3px 6px; gap: 3px; }\n  .map-art, .tile-art.map-art { width: 36px; height: 100%; max-height: 57px; flex: 0 0 36px; }\n  .tile-title { font-size: 12px; }\n  .tile-dots { margin-top: 2px; gap: 2px; }\n  .tile-dots i { width: 4px; height: 4px; }\n  .tile-state { width: 10px; height: 10px; right: 3px; top: 3px; }\n  .settings-list { gap: 2px 6px; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-content: center; }\n  .setting-row { padding: 3px 5px; gap: 2px; align-items: start; flex-direction: column; justify-content: center; font-size: 12px; }\n  .book-menu { grid-template: repeat(3,minmax(0,1fr)) / minmax(0,1fr); gap: 3px; }\n  .book-menu .collection-tile { display:grid; grid-template: auto auto / 54px minmax(0,1fr); text-align:left; }\n  .book-menu .collection-art { max-height:48px; }\n}\n@media (orientation: landscape) and (max-height: 315px) and (min-width: 540px) {\n  .stage { overflow-y: auto; justify-content: flex-start; }\n  .screen-panel { overflow-y: auto; }\n  .stage:has(.bed:not([hidden])) { padding-bottom: 3px; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .pot-art, .garden-tile, .main, .btn { transition: none !important; animation: none !important; }\n}\n\n@media (max-width: 560px) {\n  .hud .tag { display: none; }\n  .app:not([data-screen=\"map\"]) .hud h1 { display: none; }\n}\n@media (max-width: 600px) and (orientation: portrait) {\n  body:has(.stage[data-screen=\"end\"])::before {\n    background-image: linear-gradient(180deg, #f5e8d910, #e2d4be33), url(\"assets/garden/mobile-dusk.webp\");\n  }\n}\n\u003c/style>\n\u003c/head>\n\u003cbody>\n\u003cdiv id=\"app\" class=\"app base\">\n  \u003cheader id=\"hud\" class=\"hud\">\n    \u003cspan id=\"tag\" class=\"tag\">\u003c/span>\n    \u003ch1 id=\"dayName\">조표 정원\u003c/h1>\n    \u003cbutton id=\"homeBtn\" class=\"chip\" type=\"button\" aria-label=\"정원 지도로\">지도\u003c/button>\u003cbutton id=\"settingsBtn\" class=\"chip\" type=\"button\" aria-label=\"설정\">설정\u003c/button>\n    \u003cbutton id=\"modelsBtn\" class=\"chip\" type=\"button\">3D 도감\u003c/button>\n    \u003cbutton id=\"fullscreenBtn\" class=\"chip\" type=\"button\" aria-label=\"전체 화면 전환\">전체 화면\u003c/button>\n    \u003col id=\"dots\" class=\"dots\">\u003c/ol>\n    \u003cbutton id=\"soundBtn\" class=\"chip\" type=\"button\">소리 켜기\u003c/button>\n    \u003cbutton id=\"speedBtn\" class=\"chip\" type=\"button\" aria-label=\"듣기 빠르기 바꾸기\">보통\u003c/button>\n  \u003c/header>\n  \u003csection id=\"card\" class=\"card\" aria-live=\"polite\">\u003cp id=\"cardText\">\u003c/p>\u003c/section>\n  \u003cmain id=\"stage\" class=\"stage\">\n    \u003cdiv id=\"gardenScenery\" class=\"garden-scenery\" aria-hidden=\"true\">\n      \u003cimg id=\"sceneryBuilding\" class=\"scenery-building\" src=\"./assets/garden/greenhouse.webp\" alt=\"\" decoding=\"async\">\n      \u003cdiv class=\"scenery-props\">\u003cimg src=\"./assets/garden/seed-jar.webp\" alt=\"\" decoding=\"async\">\u003cimg src=\"./assets/garden/watering-can.webp\" alt=\"\" decoding=\"async\">\u003cimg src=\"./assets/garden/garden-lantern.webp\" alt=\"\" decoding=\"async\">\u003c/div>\n    \u003c/div>\n    \u003cdiv id=\"staffWin\" class=\"staffwin\">\u003cdiv id=\"rowLabs\" class=\"rowlabs\" aria-hidden=\"true\" hidden>\u003cspan>\u003cb id=\"lab0\">\u003c/b>\u003c/span>\u003cspan>\u003cb id=\"lab1\">\u003c/b>\u003c/span>\u003c/div>\u003csvg id=\"staff\" role=\"img\" xmlns=\"http://www.w3.org/2000/svg\">\u003c/svg>\u003c/div>\n    \u003cdiv id=\"bed\" class=\"bed\" data-mode=\"none\">\n      \u003cdiv id=\"guide\" class=\"guide\" aria-hidden=\"true\">\u003c/div>\n      \u003csvg id=\"bridges\" aria-hidden=\"true\" xmlns=\"http://www.w3.org/2000/svg\">\u003c/svg>\n      \u003cdiv id=\"pots\" class=\"pots\">\u003c/div>\n      \u003cdiv id=\"cells\" class=\"cells\">\u003c/div>\n    \u003c/div>\n    \u003cdiv id=\"screenPanel\" class=\"screen-panel\" hidden>\u003c/div>\n  \u003c/main>\n  \u003cdiv id=\"readout\" class=\"readout plain\" role=\"status\">\n    \u003csvg class=\"ic ic-good\" viewBox=\"0 0 18 18\" aria-hidden=\"true\">\u003ccircle cx=\"9\" cy=\"9\" r=\"8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/>\u003cpath d=\"M5 9.4l2.7 2.7L13 6.6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/>\u003c/svg>\n    \u003csvg class=\"ic ic-bad\" viewBox=\"0 0 18 18\" aria-hidden=\"true\">\u003crect x=\"1.5\" y=\"1.5\" width=\"15\" height=\"15\" rx=\"3\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\"/>\u003cpath d=\"M6 6l6 6M12 6l-6 6\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"/>\u003c/svg>\n    \u003csvg class=\"ic ic-warn\" viewBox=\"0 0 18 18\" aria-hidden=\"true\">\u003cpath d=\"M9 2l7.5 13.5h-15z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/>\u003cpath d=\"M9 7v4.2M9 12.8v1.2\" stroke=\"currentColor\" stroke-width=\"2\"/>\u003c/svg>\n    \u003cp id=\"readText\">\u003c/p>\n  \u003c/div>\n  \u003cfooter id=\"ctl\" class=\"ctl\">\n    \u003cdiv class=\"row\">\n      \u003cdiv id=\"g-pots\" class=\"grp\">\u003cbutton id=\"potPrevBtn\" class=\"btn compact\" type=\"button\" data-rich aria-label=\"앞 화분\">◀\u003c/button>\u003cbutton id=\"potNextBtn\" class=\"btn compact\" type=\"button\" data-rich aria-label=\"다음 화분\">▶\u003c/button>\u003cbutton id=\"flatBtn\" class=\"btn\" type=\"button\" data-rich>♭ 내리기\u003c/button>\u003cbutton id=\"sharpBtn\" class=\"btn\" type=\"button\" data-rich>♯ 올리기\u003c/button>\u003c/div>\n      \u003cdiv id=\"g-plot\" class=\"grp\" hidden>\u003cbutton id=\"leftBtn\" class=\"btn\" type=\"button\" data-rich>◀ 왼쪽 칸\u003c/button>\u003cbutton id=\"rightBtn\" class=\"btn\" type=\"button\" data-rich>오른쪽 칸 ▶\u003c/button>\u003c/div>\n      \u003cdiv id=\"g-pick\" class=\"grp\" hidden>\u003cbutton id=\"prevBtn\" class=\"btn\" type=\"button\" data-rich>◀ 앞 화분\u003c/button>\u003cbutton id=\"nextBtn\" class=\"btn\" type=\"button\" data-rich>다음 화분 ▶\u003c/button>\u003c/div>\n      \u003cdiv id=\"g-staff\" class=\"grp\" hidden>\u003cbutton id=\"downBtn\" class=\"btn\" type=\"button\" data-rich>▼ 아래로\u003c/button>\u003cbutton id=\"upBtn\" class=\"btn\" type=\"button\" data-rich>▲ 위로\u003c/button>\u003c/div>\n      \u003cdiv id=\"g-choice\" class=\"grp\" hidden>\u003cbutton id=\"opt0\" class=\"btn opt\" type=\"button\">\u003c/button>\u003cbutton id=\"opt1\" class=\"btn opt\" type=\"button\">\u003c/button>\u003cbutton id=\"opt2\" class=\"btn opt\" type=\"button\">\u003c/button>\u003c/div>\n      \u003cdiv id=\"g-done\" class=\"grp\" hidden>\u003cspan class=\"mark\">\u003ci id=\"markDot\" class=\"dot\">\u003c/i>\u003cspan id=\"mark\">\u003c/span>\u003c/span>\u003c/div>\n      \u003cdiv id=\"screenAux\" class=\"grp\" hidden>\u003c/div>\n      \u003cbutton id=\"listenBtn\" class=\"btn\" type=\"button\">듣기\u003c/button>\n    \u003c/div>\n    \u003cbutton id=\"mainBtn\" class=\"main\" type=\"button\">확정\u003c/button>\n  \u003c/footer>\n\u003c/div>\n\u003cdiv id=\"end\" class=\"end\" hidden>\n  \u003ch2>오늘의 정원 일을 마쳤어요\u003c/h2>\n  \u003cp id=\"endSum\">\u003c/p>\n  \u003cul id=\"endList\">\u003c/ul>\n  \u003cp id=\"endCauses\">\u003c/p>\n  \u003cp id=\"endTests\">\u003c/p>\n  \u003cbutton id=\"againBtn\" class=\"main\" type=\"button\">처음부터\u003c/button>\n\u003c/div>\n\u003cdiv id=\"turn\" class=\"turn\" role=\"alert\">\u003cp>화면이 낮아요. 폰을 세로로 돌려 주세요.\u003c/p>\u003c/div>\n\u003cscript>","\u003c/script>\n\u003cscript type=\"module\" src=\"./assets/model-viewer.js\">\u003c/script>\n\u003c/body>\n\u003c/html>\n"];
 // ═══ 1 THEORY ═══ 순수 함수. window와 document를 부르지 않는다
 // 적어 두는 수치는 장음계의 공식 하나다. 글자의 제자리, 조표의 차례, 열다섯 조, 단조, 오선의 자리, 대문의 표, 옮겨심기는 모두 여기서 만든다
 const LETTERS = "CDEFGAB";
@@ -1381,7 +1798,7 @@ function staffLabel(rows) { return rows.map((row) => { const sig = row.parts.fin
 const BED = { made: false, key: "" };
 function makeBed() {
   $("cells").innerHTML = Array.from({ length: 13 }, (_, c) => `<button type="button" class="cell" data-c="${c}" style="left:${(c / 13) * 100}%"><span></span></button>`).join("") + '<i id="seed0" class="seed seed0" hidden></i><i id="seed" class="seed" hidden></i><i id="cursor" class="cursor" hidden><b id="ans"></b></i>';
-  $("pots").innerHTML = Array.from({ length: 8 }, (_, i) => `<button type="button" class="pot" data-p="${i}" hidden><span class="lbl"></span><i class="flower"></i><i class="stalk"></i><i class="body"></i></button>`).join("");
+  $("pots").innerHTML = Array.from({ length: 8 }, (_, i) => `<button type="button" class="pot" data-p="${i}" hidden><span class="lbl"></span><i class="flower"><img class="pot-art" alt="" aria-hidden="true" decoding="async"></i><i class="stalk"></i><i class="body"></i></button>`).join("");
   $("guide").innerHTML = Array.from({ length: 7 }, () => '<span class="seg"></span>').join("");
   BED.made = true;
 }
@@ -1403,8 +1820,12 @@ function drawBed(b, lit) {
     if (!p) { el.hidden = true; return; }
     const stack = seen[p.pos] ? 1 : 0; seen[p.pos] = 1;
     el.hidden = false; el.dataset.l = p.L; el.dataset.pos = p.pos;
-    el.style.left = cx(p.pos); el.style.setProperty("--hue", String(mod(150 + p.L * 51, 360)));
+    el.style.left = cx(p.pos); el.style.setProperty("--hue", String(p.name === "?" ? 0 : mod(150 + p.L * 51, 360)));
     el.className = "pot" + (p.lock ? " lock" : "") + (p.twin ? " twin" : "") + (stack ? " stack" : "") + (b.sel === p.L || (b.focusLetters || []).includes(p.L) ? " sel" : "") + (lit === i ? " lit" : "") + (p.a ? " moved" : "");
+    el.classList.toggle("concealed", p.name === "?");
+    const art = el.querySelector(".pot-art");
+    const source = "./assets/garden/pot-" + (p.name === "?" ? "masked" : LETTERS[p.L].toLowerCase()) + ".webp";
+    if (art.getAttribute("src") !== source) art.setAttribute("src", source);
     const lbl = el.querySelector(".lbl"); if (lbl.dataset.t !== p.name) { lbl.dataset.t = p.name; lbl.innerHTML = rich(p.name); }
     el.tabIndex = (b.mode === "pots" || b.mode === "pick") && !p.twin ? 0 : -1;
     el.setAttribute("aria-label", (p.name === "?" ? "이름을 가린" : say(p.name)) + " 화분" + (p.lock ? ", 씨앗이 놓인 화분" : "") + (b.sel === p.L ? ", 고름" : ""));
@@ -1764,23 +2185,9 @@ const SCREENS = (() => {
     };
     return '<svg class="' + iconClass + '" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + shapes[kind] + '</svg>';
   }
-  // 여덟 정원은 서로 다른 잎·꽃 실루엣을 쓴다. 읽을 이름과 진도는 버튼에 따로 있다.
-  const petalProfiles = [
-    [4, 3, 7, -7], [5, 4, 9, 8], [5, 3, 12, -12], [6, 4, 7, 4],
-    [7, 3, 9, -4], [5, 5, 7, 9], [6, 3, 11, -9], [8, 3, 8, 7],
-  ];
   function flower(index) {
-    const [count, width, reach, slant] = petalProfiles[index];
-    const petals = Array.from({ length: count }, (_, i) =>
-      '<ellipse cx="0" cy="' + (-reach * .62) + '" rx="' + width + '" ry="' + (reach * .64) + '" transform="rotate(' + (i * 360 / count + slant) + ')"/>').join("");
-    return '<svg class="tile-art" aria-hidden="true" width="47" height="48" viewBox="0 0 48 52" fill="none">'
-      + '<ellipse cx="24" cy="48" rx="12" ry="2" fill="var(--soil-edge)" opacity=".3"/>'
-      + '<path d="M24 39c2-8 1-15 0-22" stroke="var(--leaf)" stroke-width="1.7"/>'
-      + '<path d="M25 33c-1-7-7-9-12-8 1 5 5 9 12 8Zm0-5c1-7 7-8 11-9 0 5-4 10-11 9Z" fill="var(--leaf)"/>'
-      + '<g transform="translate(23 15)" fill="' + (index % 2 ? 'var(--board)' : 'var(--leaf-soft)') + '" stroke="var(--leaf)" stroke-width="1.5">' + petals
-      + '<circle r="3" fill="var(--lit)"/></g>'
-      + '<path d="M15 36h18l-2 10c-4 2-10 2-14 0Z" fill="var(--soil)" stroke="var(--pot)" stroke-width="1.5"/>'
-      + '<rect x="14.5" y="34.5" width="19" height="3.5" rx="1.4" fill="var(--board)" stroke="var(--pot)" stroke-width="1.5"/></svg>';
+    const id = "garden-" + String(index).padStart(2, "0");
+    return '<img class="tile-art map-art" src="./assets/garden/' + id + '.webp" alt="" aria-hidden="true" decoding="async" width="240" height="180">';
   }
   function stampFor(index, mapTile = true) {
     const count = 5 + index;
@@ -1840,7 +2247,7 @@ const SCREENS = (() => {
   }
   function menuButton(label, name, icon, info = "", locked = false) {
     return '<button type="button" class="collection-tile' + (locked ? ' locked' : '') + '" data-action="' + esc(name) + '"' + (locked ? ' disabled' : '') + '>'
-      + (info ? ornament(icon,"book-icon") + '<b>' + rich(label) + '</b>' : '<strong>' + (locked ? ornament("lock","book-lock") + ' ' : '') + rich(label) + '</strong>') + (info ? '<small>' + esc(info) + '</small>' : '') + '</button>';
+      + (info ? '<img class="collection-art" src="./assets/garden/' + ({card:'seed-lodge',scene:'atlas-pavilion',leaf:'greenhouse'}[icon] || 'potting-workshop') + '.webp" alt="" aria-hidden="true" decoding="async">' + ornament(icon,"book-icon") + '<b>' + rich(label) + '</b>' : '<strong>' + (locked ? ornament("lock","book-lock") + ' ' : '') + rich(label) + '</strong>') + (info ? '<small>' + esc(info) + '</small>' : '') + '</button>';
   }
   function book(app) {
     const tab = app.book.tab, save = app.save;
@@ -1935,7 +2342,7 @@ const SCREENS = (() => {
 // ═══ 8 STATE ═══
 const App = { screen: "map", day: SPIKE, idx: 0, job: null, S: null, results: [], speed: 1, playing: false, sound: false, sp: 10, size: "base", tests: null, save: null, available: true, demo: false, scene: null, book: {tab:"home",key:0,page:0,mode:"major"}, free: {key:0,mode:"major"}, review: null, notice: "", resetPending: false, coach: 0, newCards: [] };
 const DRAWN = {staff:"",panel:"",aux:""};
-const VERSION = "0.9.0";
+const VERSION = "0.9.1";
 function setState(patch) { Object.assign(App, patch); render(); }
 function persist(save) {
   if (App.demo) return;
@@ -2065,6 +2472,10 @@ function render(){
   $("app").className="app "+App.size+(App.sound?"":" nosound")+(App.save.settings.motion==="less"?" less-motion":"");
   $("app").dataset.day=String(Math.max(0,DAYS.indexOf(App.day)));
   $("stage").dataset.screen=App.screen;
+  $("app").dataset.screen=App.screen;
+  const buildings = ["greenhouse", "seed-lodge", "potting-workshop", "seed-lodge", "atlas-pavilion", "garden-gate-open", "transport-crate", "greenhouse"];
+  const building = "./assets/garden/" + buildings[Math.max(0, DAYS.indexOf(App.day))] + ".webp";
+  if ($("sceneryBuilding").getAttribute("src") !== building) $("sceneryBuilding").setAttribute("src", building);
   $("stage").classList.toggle("job-done",App.screen==="play"&&App.S?.phase==="done");
   $("homeBtn").hidden=App.screen==="map";
   $("settingsBtn").hidden=App.screen!=="map";
@@ -2088,7 +2499,7 @@ function render(){
     if(DRAWN.panel!==content){DRAWN.panel=content;$("screenPanel").innerHTML=content;}
   }
   $("screenAux").hidden=false;
-  const aux=(model.aux||[]).map(b=>`<button type="button" class="btn" data-action="${esc(b.action)}" ${b.disabled?"disabled":""}>${rich(b.label)}</button>`).join("");
+  const aux=(model.aux||[]).map(b=>`<button type="button" class="btn" data-action="${esc(b.action)}" aria-label="${esc(say(b.label))}" ${b.disabled?"disabled":""}>${rich(b.label)}</button>`).join("");
   if(aux!==DRAWN.aux){DRAWN.aux=aux;$("screenAux").innerHTML=aux;}
   $("listenBtn").hidden=!(model.listenSeq&&model.listenSeq.length);
   $("listenBtn").textContent=App.playing?"멈춤":"듣기";
@@ -2101,7 +2512,7 @@ function renderPlay(){
   if (!job) return;
   $("listenBtn").hidden=false;$("mainBtn").disabled=false;
   const st = job.steps[S.si], done = S.phase === "done", kind = done ? "done" : st.kind, v = job.view(S), last = App.idx === App.day.jobs.length - 1;
-  $("app").className = "app " + App.size + (App.sound ? "" : " nosound");
+  $("app").className = "app " + App.size + (App.sound ? "" : " nosound") + (App.save.settings.motion === "less" ? " less-motion" : "");
   $("dayName").textContent = App.day.name;
   $("dots").innerHTML = App.day.jobs.map((_, i) => `<li class="${i < App.results.length ? App.results[i].mark : i === App.idx ? "now" : ""}"></li>`).join("");
   $("dots").setAttribute("aria-label", `일감 ${App.day.jobs.length}건 가운데 ${App.idx + 1}번째`);
@@ -2231,6 +2642,14 @@ function action(name){
 }
 function wire(){
   $("homeBtn").addEventListener("click",showMap);
+  $("modelsBtn").addEventListener("click",()=>{stopRun();setState({playing:false});});
+  $("fullscreenBtn").addEventListener("click",async()=>{
+    try {
+      if(document.fullscreenElement) await document.exitFullscreen();
+      else if(document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+      else setState({notice:"이 브라우저에서는 전체 화면을 지원하지 않아요."});
+    } catch { setState({notice:"전체 화면을 열지 못했어요. 다시 눌러 주세요."}); }
+  });
   $("settingsBtn").addEventListener("click",()=>action("settings"));
   $("app").addEventListener("click",e=>{const target=e.target.closest("[data-action]");if(target&&target.id!=="mainBtn"&&!target.disabled)action(target.dataset.action);});
   $("bed").addEventListener("click",e=>{
@@ -2258,7 +2677,7 @@ function wire(){
   $("soundBtn").addEventListener("click",()=>{if(App.save.settings.volume===0)persist(Object.assign({},App.save,{settings:Object.assign({},App.save.settings,{volume:2})}));audio();applyAudioSettings();});
   $("againBtn").addEventListener("click",()=>{setState({results:[]});openJob(0);});
   window.addEventListener("keydown",e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.altKey||e.ctrlKey||e.metaKey||$("modelGallery")?.open)return;
     if(e.key==="Escape"&&App.screen!=="map"){e.preventDefault();if(App.screen==="scene")closeScene(false);else showMap();return;}
     if(App.screen!=="play")return;
     const S=App.S,kind=S.phase==="done"?"done":App.job.steps[S.si].kind,k=e.key,onBtn=document.activeElement&&document.activeElement.tagName==="BUTTON";
@@ -2328,5 +2747,6 @@ function boot(){
 }
 boot();
 </script>
+<script type="module" src="./assets/model-viewer.js"></script>
 </body>
 </html>

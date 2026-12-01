@@ -1,11 +1,11 @@
 {
   "name": "key-signature-garden",
-  "version": "0.9.0",
+  "version": "0.9.1",
   "private": true,
   "description": "조표 정원",
   "scripts": {
     "build": "node scripts/build.mjs",
-    "test": "node scripts/test.mjs && node scripts/storecheck.mjs && node scripts/productcheck.mjs && node scripts/appcheck.mjs && node --test scripts/audio-settings.test.mjs"
+    "test": "node scripts/test.mjs && node scripts/storecheck.mjs && node scripts/productcheck.mjs && node scripts/appcheck.mjs && node --test scripts/audio-settings.test.mjs && node scripts/remastercheck.mjs"
   },
   "devDependencies": {
     "playwright": "^1.62.1"

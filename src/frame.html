@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>조표 정원</title>
+<title>조표 정원 · 음악이 자라는 작은 정원</title>
+<meta name="description" content="음이름 화분을 가꾸며 조표, 장음계와 단음계, 조옮김을 배우는 음악이론 게임">
+<meta name="theme-color" content="#315b48">
 <style>
 /*CSS*/
 </style>
@@ -14,13 +16,18 @@
     <span id="tag" class="tag"></span>
     <h1 id="dayName">조표 정원</h1>
     <button id="homeBtn" class="chip" type="button" aria-label="정원 지도로">지도</button><button id="settingsBtn" class="chip" type="button" aria-label="설정">설정</button>
+    <button id="modelsBtn" class="chip" type="button">3D 도감</button>
+    <button id="fullscreenBtn" class="chip" type="button" aria-label="전체 화면 전환">전체 화면</button>
     <ol id="dots" class="dots"></ol>
     <button id="soundBtn" class="chip" type="button">소리 켜기</button>
     <button id="speedBtn" class="chip" type="button" aria-label="듣기 빠르기 바꾸기">보통</button>
   </header>
   <section id="card" class="card" aria-live="polite"><p id="cardText"></p></section>
   <main id="stage" class="stage">
-    <svg id="landscape" aria-hidden="true" focusable="false" viewBox="0 0 700 100" xmlns="http://www.w3.org/2000/svg"><path d="M0 70Q150 10 300 70T700 60" fill="none" stroke="var(--line)" stroke-width="2"/><path d="M0 85H700M0 98H700M15 75V100M65 75V100M115 75V100M165 75V100M215 75V100M265 75V100M315 75V100M365 75V100M415 75V100M465 75V100M515 75V100M565 75V100M615 75V100M665 75V100" fill="none" stroke="var(--soil-edge)" stroke-width="1.5"/></svg>
+    <div id="gardenScenery" class="garden-scenery" aria-hidden="true">
+      <img id="sceneryBuilding" class="scenery-building" src="./assets/garden/greenhouse.webp" alt="" decoding="async">
+      <div class="scenery-props"><img src="./assets/garden/seed-jar.webp" alt="" decoding="async"><img src="./assets/garden/watering-can.webp" alt="" decoding="async"><img src="./assets/garden/garden-lantern.webp" alt="" decoding="async"></div>
+    </div>
     <div id="staffWin" class="staffwin"><div id="rowLabs" class="rowlabs" aria-hidden="true" hidden><span><b id="lab0"></b></span><span><b id="lab1"></b></span></div><svg id="staff" role="img" xmlns="http://www.w3.org/2000/svg"></svg></div>
     <div id="bed" class="bed" data-mode="none">
       <div id="guide" class="guide" aria-hidden="true"></div>
@@ -62,5 +69,6 @@
 <script>
 /*JS*/
 </script>
+<script type="module" src="./assets/model-viewer.js"></script>
 </body>
 </html>

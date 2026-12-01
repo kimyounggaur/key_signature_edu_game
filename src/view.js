@@ -76,7 +76,7 @@ function staffLabel(rows) { return rows.map((row) => { const sig = row.parts.fin
 const BED = { made: false, key: "" };
 function makeBed() {
   $("cells").innerHTML = Array.from({ length: 13 }, (_, c) => `<button type="button" class="cell" data-c="${c}" style="left:${(c / 13) * 100}%"><span></span></button>`).join("") + '<i id="seed0" class="seed seed0" hidden></i><i id="seed" class="seed" hidden></i><i id="cursor" class="cursor" hidden><b id="ans"></b></i>';
-  $("pots").innerHTML = Array.from({ length: 8 }, (_, i) => `<button type="button" class="pot" data-p="${i}" hidden><span class="lbl"></span><i class="flower"></i><i class="stalk"></i><i class="body"></i></button>`).join("");
+  $("pots").innerHTML = Array.from({ length: 8 }, (_, i) => `<button type="button" class="pot" data-p="${i}" hidden><span class="lbl"></span><i class="flower"><img class="pot-art" alt="" aria-hidden="true" decoding="async"></i><i class="stalk"></i><i class="body"></i></button>`).join("");
   $("guide").innerHTML = Array.from({ length: 7 }, () => '<span class="seg"></span>').join("");
   BED.made = true;
 }
@@ -98,8 +98,12 @@ function drawBed(b, lit) {
     if (!p) { el.hidden = true; return; }
     const stack = seen[p.pos] ? 1 : 0; seen[p.pos] = 1;
     el.hidden = false; el.dataset.l = p.L; el.dataset.pos = p.pos;
-    el.style.left = cx(p.pos); el.style.setProperty("--hue", String(mod(150 + p.L * 51, 360)));
+    el.style.left = cx(p.pos); el.style.setProperty("--hue", String(p.name === "?" ? 0 : mod(150 + p.L * 51, 360)));
     el.className = "pot" + (p.lock ? " lock" : "") + (p.twin ? " twin" : "") + (stack ? " stack" : "") + (b.sel === p.L || (b.focusLetters || []).includes(p.L) ? " sel" : "") + (lit === i ? " lit" : "") + (p.a ? " moved" : "");
+    el.classList.toggle("concealed", p.name === "?");
+    const art = el.querySelector(".pot-art");
+    const source = "./assets/garden/pot-" + (p.name === "?" ? "masked" : LETTERS[p.L].toLowerCase()) + ".webp";
+    if (art.getAttribute("src") !== source) art.setAttribute("src", source);
     const lbl = el.querySelector(".lbl"); if (lbl.dataset.t !== p.name) { lbl.dataset.t = p.name; lbl.innerHTML = rich(p.name); }
     el.tabIndex = (b.mode === "pots" || b.mode === "pick") && !p.twin ? 0 : -1;
     el.setAttribute("aria-label", (p.name === "?" ? "이름을 가린" : say(p.name)) + " 화분" + (p.lock ? ", 씨앗이 놓인 화분" : "") + (b.sel === p.L ? ", 고름" : ""));

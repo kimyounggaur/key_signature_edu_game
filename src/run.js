@@ -1,7 +1,7 @@
 // ═══ 8 STATE ═══
 const App = { screen: "map", day: SPIKE, idx: 0, job: null, S: null, results: [], speed: 1, playing: false, sound: false, sp: 10, size: "base", tests: null, save: null, available: true, demo: false, scene: null, book: {tab:"home",key:0,page:0,mode:"major"}, free: {key:0,mode:"major"}, review: null, notice: "", resetPending: false, coach: 0, newCards: [] };
 const DRAWN = {staff:"",panel:"",aux:""};
-const VERSION = "0.9.0";
+const VERSION = "0.9.1";
 function setState(patch) { Object.assign(App, patch); render(); }
 function persist(save) {
   if (App.demo) return;
@@ -131,6 +131,10 @@ function render(){
   $("app").className="app "+App.size+(App.sound?"":" nosound")+(App.save.settings.motion==="less"?" less-motion":"");
   $("app").dataset.day=String(Math.max(0,DAYS.indexOf(App.day)));
   $("stage").dataset.screen=App.screen;
+  $("app").dataset.screen=App.screen;
+  const buildings = ["greenhouse", "seed-lodge", "potting-workshop", "seed-lodge", "atlas-pavilion", "garden-gate-open", "transport-crate", "greenhouse"];
+  const building = "./assets/garden/" + buildings[Math.max(0, DAYS.indexOf(App.day))] + ".webp";
+  if ($("sceneryBuilding").getAttribute("src") !== building) $("sceneryBuilding").setAttribute("src", building);
   $("stage").classList.toggle("job-done",App.screen==="play"&&App.S?.phase==="done");
   $("homeBtn").hidden=App.screen==="map";
   $("settingsBtn").hidden=App.screen!=="map";
@@ -154,7 +158,7 @@ function render(){
     if(DRAWN.panel!==content){DRAWN.panel=content;$("screenPanel").innerHTML=content;}
   }
   $("screenAux").hidden=false;
-  const aux=(model.aux||[]).map(b=>`<button type="button" class="btn" data-action="${esc(b.action)}" ${b.disabled?"disabled":""}>${rich(b.label)}</button>`).join("");
+  const aux=(model.aux||[]).map(b=>`<button type="button" class="btn" data-action="${esc(b.action)}" aria-label="${esc(say(b.label))}" ${b.disabled?"disabled":""}>${rich(b.label)}</button>`).join("");
   if(aux!==DRAWN.aux){DRAWN.aux=aux;$("screenAux").innerHTML=aux;}
   $("listenBtn").hidden=!(model.listenSeq&&model.listenSeq.length);
   $("listenBtn").textContent=App.playing?"멈춤":"듣기";
@@ -167,7 +171,7 @@ function renderPlay(){
   if (!job) return;
   $("listenBtn").hidden=false;$("mainBtn").disabled=false;
   const st = job.steps[S.si], done = S.phase === "done", kind = done ? "done" : st.kind, v = job.view(S), last = App.idx === App.day.jobs.length - 1;
-  $("app").className = "app " + App.size + (App.sound ? "" : " nosound");
+  $("app").className = "app " + App.size + (App.sound ? "" : " nosound") + (App.save.settings.motion === "less" ? " less-motion" : "");
   $("dayName").textContent = App.day.name;
   $("dots").innerHTML = App.day.jobs.map((_, i) => `<li class="${i < App.results.length ? App.results[i].mark : i === App.idx ? "now" : ""}"></li>`).join("");
   $("dots").setAttribute("aria-label", `일감 ${App.day.jobs.length}건 가운데 ${App.idx + 1}번째`);
@@ -297,6 +301,14 @@ function action(name){
 }
 function wire(){
   $("homeBtn").addEventListener("click",showMap);
+  $("modelsBtn").addEventListener("click",()=>{stopRun();setState({playing:false});});
+  $("fullscreenBtn").addEventListener("click",async()=>{
+    try {
+      if(document.fullscreenElement) await document.exitFullscreen();
+      else if(document.documentElement.requestFullscreen) await document.documentElement.requestFullscreen();
+      else setState({notice:"이 브라우저에서는 전체 화면을 지원하지 않아요."});
+    } catch { setState({notice:"전체 화면을 열지 못했어요. 다시 눌러 주세요."}); }
+  });
   $("settingsBtn").addEventListener("click",()=>action("settings"));
   $("app").addEventListener("click",e=>{const target=e.target.closest("[data-action]");if(target&&target.id!=="mainBtn"&&!target.disabled)action(target.dataset.action);});
   $("bed").addEventListener("click",e=>{
@@ -324,7 +336,7 @@ function wire(){
   $("soundBtn").addEventListener("click",()=>{if(App.save.settings.volume===0)persist(Object.assign({},App.save,{settings:Object.assign({},App.save.settings,{volume:2})}));audio();applyAudioSettings();});
   $("againBtn").addEventListener("click",()=>{setState({results:[]});openJob(0);});
   window.addEventListener("keydown",e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey)return;
+    if(e.altKey||e.ctrlKey||e.metaKey||$("modelGallery")?.open)return;
     if(e.key==="Escape"&&App.screen!=="map"){e.preventDefault();if(App.screen==="scene")closeScene(false);else showMap();return;}
     if(App.screen!=="play")return;
     const S=App.S,kind=S.phase==="done"?"done":App.job.steps[S.si].kind,k=e.key,onBtn=document.activeElement&&document.activeElement.tagName==="BUTTON";

@@ -38,3 +38,11 @@
 GD1~GD8의 제품 기능을 구현했다. GGD0·GGD4·GGD8·GGD9의 실제 기기와 사람 관찰은 미측정이다. iPhone/Android 두 종류의 첫 선택·소리, 다섯 종류 기기의 열 항목, VoiceOver/TalkBack 조작, 강사 이론·용어 검수와 학습자 3~4명 관찰이 남아 있다. 이 확인을 마치기 전까지 배포판을 v0.9 시험판으로 표기한다.
 
 실행은 npm test, node scripts/mutate.mjs, node scripts/reviewcheck.mjs, node scripts/build.mjs를 사용한다. 브라우저 CLI가 가능한 환경에서는 PW_DIR와 CHROME을 지정하고 기존 check.mjs, flowcheck.mjs, audiocheck.mjs를 실행한다.
+
+## 2026-12-01 · 3D 리마스터 v0.9.1
+
+`npm test`에서 이론·일감 153,043개, 저장 77개, 제품 콘텐츠·기보 1,628개, 앱 통합 시나리오 7개, 오디오 설정 4개와 리마스터 회귀 검사가 통과했다.
+
+`scripts/remastercheck.mjs`는 56종 도감과 실제 GLB·WebP 파일을 대조한다. GLB의 버전·바이트 길이·메시·내장 리소스 및 WebP 57개의 파일 서명을 확인했다. 8단계 지도와 도감이 출력하는 그림 경로도 확인했다. 이름표 문제 4건은 첫 화면과 오답 직후에 같은 가림 그림과 접근성 이름을 사용했다. 정답 확정 뒤에는 각각 B♭, C♯, B♯, F♭를 표시했다.
+
+검사 당시 공유 미리보기에는 다른 사이트가 열려 있었다. 위 결과는 Node 검사 기록이며, 리마스터 화면의 모바일 배치와 3D 조작에 대한 브라우저 확인은 배포본에서 진행할 항목으로 남겼다.

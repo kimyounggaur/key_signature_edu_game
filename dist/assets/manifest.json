@@ -1,0 +1,450 @@
+[
+  {
+    "id": "greenhouse",
+    "key": "greenhouse",
+    "name": "수집 온실",
+    "category": "buildings",
+    "image": "./assets/garden/greenhouse.webp",
+    "model": "./assets/models/greenhouse.glb"
+  },
+  {
+    "id": "seed-lodge",
+    "key": "seed-lodge",
+    "name": "씨앗 보관소",
+    "category": "buildings",
+    "image": "./assets/garden/seed-lodge.webp",
+    "model": "./assets/models/seed-lodge.glb"
+  },
+  {
+    "id": "atlas-pavilion",
+    "key": "atlas-pavilion",
+    "name": "정원 도감 정자",
+    "category": "buildings",
+    "image": "./assets/garden/atlas-pavilion.webp",
+    "model": "./assets/models/atlas-pavilion.glb"
+  },
+  {
+    "id": "potting-workshop",
+    "key": "potting-workshop",
+    "name": "화분 작업실",
+    "category": "buildings",
+    "image": "./assets/garden/potting-workshop.webp",
+    "model": "./assets/models/potting-workshop.glb"
+  },
+  {
+    "id": "garden-gate-open",
+    "key": "garden-gate-open",
+    "name": "열린 정원 대문",
+    "category": "facilities",
+    "image": "./assets/garden/garden-gate-open.webp",
+    "model": "./assets/models/garden-gate-open.glb"
+  },
+  {
+    "id": "garden-gate-closed",
+    "key": "garden-gate-closed",
+    "name": "닫힌 정원 대문",
+    "category": "facilities",
+    "image": "./assets/garden/garden-gate-closed.webp",
+    "model": "./assets/models/garden-gate-closed.glb"
+  },
+  {
+    "id": "raised-bed-planted",
+    "key": "raised-bed-planted",
+    "name": "모종 묘상",
+    "category": "facilities",
+    "image": "./assets/garden/raised-bed-planted.webp",
+    "model": "./assets/models/raised-bed-planted.glb"
+  },
+  {
+    "id": "raised-bed-empty",
+    "key": "raised-bed-empty",
+    "name": "빈 묘상",
+    "category": "facilities",
+    "image": "./assets/garden/raised-bed-empty.webp",
+    "model": "./assets/models/raised-bed-empty.glb"
+  },
+  {
+    "id": "semitone-tray-13",
+    "key": "semitone-tray-13",
+    "name": "13칸 반음 트레이",
+    "category": "facilities",
+    "image": "./assets/garden/semitone-tray-13.webp",
+    "model": "./assets/models/semitone-tray-13.glb"
+  },
+  {
+    "id": "footbridge",
+    "key": "footbridge",
+    "name": "나무 징검다리",
+    "category": "facilities",
+    "image": "./assets/garden/footbridge.webp",
+    "model": "./assets/models/footbridge.glb"
+  },
+  {
+    "id": "garden-bench",
+    "key": "garden-bench",
+    "name": "정원 벤치",
+    "category": "facilities",
+    "image": "./assets/garden/garden-bench.webp",
+    "model": "./assets/models/garden-bench.glb"
+  },
+  {
+    "id": "fence-straight",
+    "key": "fence-straight",
+    "name": "직선 울타리",
+    "category": "facilities",
+    "image": "./assets/garden/fence-straight.webp",
+    "model": "./assets/models/fence-straight.glb"
+  },
+  {
+    "id": "fence-corner",
+    "key": "fence-corner",
+    "name": "모서리 울타리",
+    "category": "facilities",
+    "image": "./assets/garden/fence-corner.webp",
+    "model": "./assets/models/fence-corner.glb"
+  },
+  {
+    "id": "wayfinding-sign",
+    "key": "wayfinding-sign",
+    "name": "빈 안내 표지판",
+    "category": "facilities",
+    "image": "./assets/garden/wayfinding-sign.webp",
+    "model": "./assets/models/wayfinding-sign.glb"
+  },
+  {
+    "id": "seed-jar",
+    "key": "seed-jar",
+    "name": "씨앗 유리병",
+    "category": "props",
+    "image": "./assets/garden/seed-jar.webp",
+    "model": "./assets/models/seed-jar.glb"
+  },
+  {
+    "id": "seed-pouch",
+    "key": "seed-pouch",
+    "name": "씨앗 봉투",
+    "category": "props",
+    "image": "./assets/garden/seed-pouch.webp",
+    "model": "./assets/models/seed-pouch.glb"
+  },
+  {
+    "id": "watering-can",
+    "key": "watering-can",
+    "name": "물뿌리개",
+    "category": "props",
+    "image": "./assets/garden/watering-can.webp",
+    "model": "./assets/models/watering-can.glb"
+  },
+  {
+    "id": "trowel",
+    "key": "trowel",
+    "name": "정원 모종삽",
+    "category": "props",
+    "image": "./assets/garden/trowel.webp",
+    "model": "./assets/models/trowel.glb"
+  },
+  {
+    "id": "empty-pot",
+    "key": "empty-pot",
+    "name": "빈 테라코타 화분",
+    "category": "props",
+    "image": "./assets/garden/empty-pot.webp",
+    "model": "./assets/models/empty-pot.glb"
+  },
+  {
+    "id": "pot-stack",
+    "key": "pot-stack",
+    "name": "포갠 화분",
+    "category": "props",
+    "image": "./assets/garden/pot-stack.webp",
+    "model": "./assets/models/pot-stack.glb"
+  },
+  {
+    "id": "flower-planter",
+    "key": "flower-planter",
+    "name": "꽃 플랜터",
+    "category": "props",
+    "image": "./assets/garden/flower-planter.webp",
+    "model": "./assets/models/flower-planter.glb"
+  },
+  {
+    "id": "garden-lantern",
+    "key": "garden-lantern",
+    "name": "정원 등불",
+    "category": "props",
+    "image": "./assets/garden/garden-lantern.webp",
+    "model": "./assets/models/garden-lantern.glb"
+  },
+  {
+    "id": "daisy-cluster",
+    "key": "daisy-cluster",
+    "name": "데이지 꽃무리",
+    "category": "props",
+    "image": "./assets/garden/daisy-cluster.webp",
+    "model": "./assets/models/daisy-cluster.glb"
+  },
+  {
+    "id": "bellflower-cluster",
+    "key": "bellflower-cluster",
+    "name": "종꽃 무리",
+    "category": "props",
+    "image": "./assets/garden/bellflower-cluster.webp",
+    "model": "./assets/models/bellflower-cluster.glb"
+  },
+  {
+    "id": "round-shrub",
+    "key": "round-shrub",
+    "name": "둥근 관목",
+    "category": "props",
+    "image": "./assets/garden/round-shrub.webp",
+    "model": "./assets/models/round-shrub.glb"
+  },
+  {
+    "id": "transport-crate",
+    "key": "transport-crate",
+    "name": "이사용 나무 상자",
+    "category": "props",
+    "image": "./assets/garden/transport-crate.webp",
+    "model": "./assets/models/transport-crate.glb"
+  },
+  {
+    "id": "garden-00",
+    "key": "garden-00",
+    "name": "빈 정원",
+    "category": "gardens",
+    "image": "./assets/garden/garden-00.webp",
+    "model": "./assets/models/garden-00.glb"
+  },
+  {
+    "id": "garden-01",
+    "key": "garden-01",
+    "name": "간격 정원",
+    "category": "gardens",
+    "image": "./assets/garden/garden-01.webp",
+    "model": "./assets/models/garden-01.glb"
+  },
+  {
+    "id": "garden-02",
+    "key": "garden-02",
+    "name": "표지판 만들기",
+    "category": "gardens",
+    "image": "./assets/garden/garden-02.webp",
+    "model": "./assets/models/garden-02.glb"
+  },
+  {
+    "id": "garden-03",
+    "key": "garden-03",
+    "name": "순서 심기",
+    "category": "gardens",
+    "image": "./assets/garden/garden-03.webp",
+    "model": "./assets/models/garden-03.glb"
+  },
+  {
+    "id": "garden-04",
+    "key": "garden-04",
+    "name": "정원 알아보기",
+    "category": "gardens",
+    "image": "./assets/garden/garden-04.webp",
+    "model": "./assets/models/garden-04.glb"
+  },
+  {
+    "id": "garden-05",
+    "key": "garden-05",
+    "name": "다음 정원의 대문",
+    "category": "gardens",
+    "image": "./assets/garden/garden-05.webp",
+    "model": "./assets/models/garden-05.glb"
+  },
+  {
+    "id": "garden-06",
+    "key": "garden-06",
+    "name": "정원 이사",
+    "category": "gardens",
+    "image": "./assets/garden/garden-06.webp",
+    "model": "./assets/models/garden-06.glb"
+  },
+  {
+    "id": "garden-07",
+    "key": "garden-07",
+    "name": "열다섯 정원",
+    "category": "gardens",
+    "image": "./assets/garden/garden-07.webp",
+    "model": "./assets/models/garden-07.glb"
+  },
+  {
+    "id": "panel-parchment",
+    "key": "panel-parchment",
+    "name": "두루마리 패널",
+    "category": "ui",
+    "image": "./assets/garden/panel-parchment.webp",
+    "model": "./assets/models/panel-parchment.glb"
+  },
+  {
+    "id": "chapter-card",
+    "key": "chapter-card",
+    "name": "정원 카드",
+    "category": "ui",
+    "image": "./assets/garden/chapter-card.webp",
+    "model": "./assets/models/chapter-card.glb"
+  },
+  {
+    "id": "modal-frame",
+    "key": "modal-frame",
+    "name": "도움말 프레임",
+    "category": "ui",
+    "image": "./assets/garden/modal-frame.webp",
+    "model": "./assets/models/modal-frame.glb"
+  },
+  {
+    "id": "button-wood",
+    "key": "button-wood",
+    "name": "나무 버튼",
+    "category": "ui",
+    "image": "./assets/garden/button-wood.webp",
+    "model": "./assets/models/button-wood.glb"
+  },
+  {
+    "id": "button-sage",
+    "key": "button-sage",
+    "name": "잎색 버튼",
+    "category": "ui",
+    "image": "./assets/garden/button-sage.webp",
+    "model": "./assets/models/button-sage.glb"
+  },
+  {
+    "id": "sign-key-blank",
+    "key": "sign-key-blank",
+    "name": "조표 표지판",
+    "category": "ui",
+    "image": "./assets/garden/sign-key-blank.webp",
+    "model": "./assets/models/sign-key-blank.glb"
+  },
+  {
+    "id": "progress-medallion",
+    "key": "progress-medallion",
+    "name": "진행 메달",
+    "category": "ui",
+    "image": "./assets/garden/progress-medallion.webp",
+    "model": "./assets/models/progress-medallion.glb"
+  },
+  {
+    "id": "focus-ring",
+    "key": "focus-ring",
+    "name": "키보드 포커스 링",
+    "category": "ui",
+    "image": "./assets/garden/focus-ring.webp",
+    "model": "./assets/models/focus-ring.glb"
+  },
+  {
+    "id": "desktop-day",
+    "key": "desktop-day",
+    "name": "낮 · 가로",
+    "category": "backgrounds",
+    "image": "./assets/garden/desktop-day.webp",
+    "model": "./assets/models/desktop-day.glb"
+  },
+  {
+    "id": "desktop-dusk",
+    "key": "desktop-dusk",
+    "name": "해질녘 · 가로",
+    "category": "backgrounds",
+    "image": "./assets/garden/desktop-dusk.webp",
+    "model": "./assets/models/desktop-dusk.glb"
+  },
+  {
+    "id": "mobile-day",
+    "key": "mobile-day",
+    "name": "낮 · 세로",
+    "category": "backgrounds",
+    "image": "./assets/garden/mobile-day.webp",
+    "model": "./assets/models/mobile-day.glb"
+  },
+  {
+    "id": "mobile-dusk",
+    "key": "mobile-dusk",
+    "name": "해질녘 · 세로",
+    "category": "backgrounds",
+    "image": "./assets/garden/mobile-dusk.webp",
+    "model": "./assets/models/mobile-dusk.glb"
+  },
+  {
+    "id": "pot-c",
+    "key": "pot-c",
+    "name": "C 화분",
+    "category": "characters",
+    "image": "./assets/garden/pot-c.webp",
+    "model": "./assets/models/pot-c.glb"
+  },
+  {
+    "id": "pot-d",
+    "key": "pot-d",
+    "name": "D 화분",
+    "category": "characters",
+    "image": "./assets/garden/pot-d.webp",
+    "model": "./assets/models/pot-d.glb"
+  },
+  {
+    "id": "pot-e",
+    "key": "pot-e",
+    "name": "E 화분",
+    "category": "characters",
+    "image": "./assets/garden/pot-e.webp",
+    "model": "./assets/models/pot-e.glb"
+  },
+  {
+    "id": "pot-f",
+    "key": "pot-f",
+    "name": "F 화분",
+    "category": "characters",
+    "image": "./assets/garden/pot-f.webp",
+    "model": "./assets/models/pot-f.glb"
+  },
+  {
+    "id": "pot-g",
+    "key": "pot-g",
+    "name": "G 화분",
+    "category": "characters",
+    "image": "./assets/garden/pot-g.webp",
+    "model": "./assets/models/pot-g.glb"
+  },
+  {
+    "id": "pot-a",
+    "key": "pot-a",
+    "name": "A 화분",
+    "category": "characters",
+    "image": "./assets/garden/pot-a.webp",
+    "model": "./assets/models/pot-a.glb"
+  },
+  {
+    "id": "pot-b",
+    "key": "pot-b",
+    "name": "B 화분",
+    "category": "characters",
+    "image": "./assets/garden/pot-b.webp",
+    "model": "./assets/models/pot-b.glb"
+  },
+  {
+    "id": "sharp-seed",
+    "key": "sharp-seed",
+    "name": "올림표 씨앗",
+    "category": "teaching",
+    "image": "./assets/garden/sharp-seed.webp",
+    "model": "./assets/models/sharp-seed.glb"
+  },
+  {
+    "id": "flat-seed",
+    "key": "flat-seed",
+    "name": "내림표 씨앗",
+    "category": "teaching",
+    "image": "./assets/garden/flat-seed.webp",
+    "model": "./assets/models/flat-seed.glb"
+  },
+  {
+    "id": "staff-board",
+    "key": "staff-board",
+    "name": "정면 오선판",
+    "category": "teaching",
+    "image": "./assets/garden/staff-board.webp",
+    "model": "./assets/models/staff-board.glb"
+  }
+]

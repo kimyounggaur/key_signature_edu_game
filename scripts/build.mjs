@@ -1,4 +1,4 @@
-import {readFileSync,writeFileSync,mkdirSync} from "node:fs";
+import {readFileSync,writeFileSync,mkdirSync,cpSync,existsSync} from "node:fs";
 import {createHash} from "node:crypto";
 import {fileURLToPath} from "node:url";
 const root=fileURLToPath(new URL("../",import.meta.url));
@@ -16,3 +16,6 @@ mkdirSync(root+"dist",{recursive:true});
 writeFileSync(root+"dist/index.html",html);
 const hash=createHash("sha256").update(html).digest("hex");
 console.log("index.html "+(html.split("\n").length-1)+"줄 "+Buffer.byteLength(html)+"바이트 sha256 "+hash);
+
+if(existsSync(root+"assets"))cpSync(root+"assets",root+"dist/assets",{recursive:true});
+if(existsSync(root+"src/model-viewer.js"))cpSync(root+"src/model-viewer.js",root+"dist/assets/model-viewer.js");

@@ -20,23 +20,9 @@ const SCREENS = (() => {
     };
     return '<svg class="' + iconClass + '" aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' + shapes[kind] + '</svg>';
   }
-  // 여덟 정원은 서로 다른 잎·꽃 실루엣을 쓴다. 읽을 이름과 진도는 버튼에 따로 있다.
-  const petalProfiles = [
-    [4, 3, 7, -7], [5, 4, 9, 8], [5, 3, 12, -12], [6, 4, 7, 4],
-    [7, 3, 9, -4], [5, 5, 7, 9], [6, 3, 11, -9], [8, 3, 8, 7],
-  ];
   function flower(index) {
-    const [count, width, reach, slant] = petalProfiles[index];
-    const petals = Array.from({ length: count }, (_, i) =>
-      '<ellipse cx="0" cy="' + (-reach * .62) + '" rx="' + width + '" ry="' + (reach * .64) + '" transform="rotate(' + (i * 360 / count + slant) + ')"/>').join("");
-    return '<svg class="tile-art" aria-hidden="true" width="47" height="48" viewBox="0 0 48 52" fill="none">'
-      + '<ellipse cx="24" cy="48" rx="12" ry="2" fill="var(--soil-edge)" opacity=".3"/>'
-      + '<path d="M24 39c2-8 1-15 0-22" stroke="var(--leaf)" stroke-width="1.7"/>'
-      + '<path d="M25 33c-1-7-7-9-12-8 1 5 5 9 12 8Zm0-5c1-7 7-8 11-9 0 5-4 10-11 9Z" fill="var(--leaf)"/>'
-      + '<g transform="translate(23 15)" fill="' + (index % 2 ? 'var(--board)' : 'var(--leaf-soft)') + '" stroke="var(--leaf)" stroke-width="1.5">' + petals
-      + '<circle r="3" fill="var(--lit)"/></g>'
-      + '<path d="M15 36h18l-2 10c-4 2-10 2-14 0Z" fill="var(--soil)" stroke="var(--pot)" stroke-width="1.5"/>'
-      + '<rect x="14.5" y="34.5" width="19" height="3.5" rx="1.4" fill="var(--board)" stroke="var(--pot)" stroke-width="1.5"/></svg>';
+    const id = "garden-" + String(index).padStart(2, "0");
+    return '<img class="tile-art map-art" src="./assets/garden/' + id + '.webp" alt="" aria-hidden="true" decoding="async" width="240" height="180">';
   }
   function stampFor(index, mapTile = true) {
     const count = 5 + index;
@@ -96,7 +82,7 @@ const SCREENS = (() => {
   }
   function menuButton(label, name, icon, info = "", locked = false) {
     return '<button type="button" class="collection-tile' + (locked ? ' locked' : '') + '" data-action="' + esc(name) + '"' + (locked ? ' disabled' : '') + '>'
-      + (info ? ornament(icon,"book-icon") + '<b>' + rich(label) + '</b>' : '<strong>' + (locked ? ornament("lock","book-lock") + ' ' : '') + rich(label) + '</strong>') + (info ? '<small>' + esc(info) + '</small>' : '') + '</button>';
+      + (info ? '<img class="collection-art" src="./assets/garden/' + ({card:'seed-lodge',scene:'atlas-pavilion',leaf:'greenhouse'}[icon] || 'potting-workshop') + '.webp" alt="" aria-hidden="true" decoding="async">' + ornament(icon,"book-icon") + '<b>' + rich(label) + '</b>' : '<strong>' + (locked ? ornament("lock","book-lock") + ' ' : '') + rich(label) + '</strong>') + (info ? '<small>' + esc(info) + '</small>' : '') + '</button>';
   }
   function book(app) {
     const tab = app.book.tab, save = app.save;
